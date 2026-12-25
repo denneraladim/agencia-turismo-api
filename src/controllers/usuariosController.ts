@@ -20,6 +20,13 @@ const emailEmUso = (email: string, ignorarId?: number) =>
   usuarios.some((u) => u.email === email && u.id !== ignorarId);
 
 export class UsuarioController {
+  // Cadastro aberto: o perfil é sempre Atendente, mesmo que o corpo peça outro.
+  public cadastrar = (req: Request, res: Response): Promise<Response> => {
+    const { nome, email, senha } = req.body ?? {};
+    req.body = { nome, email, senha, role: Role.Atendente };
+    return this.criar(req, res);
+  };
+
   public async listar(_req: Request, res: Response): Promise<Response> {
     return res.json(usuarios.map(publico));
   }

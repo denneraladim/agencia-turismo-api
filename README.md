@@ -84,6 +84,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 |---|---|---|
 | GET | `/health` | `{ "status": "ok" }` |
 | POST | `/login` | Faz login e devolve o token |
+| POST | `/cadastro` | Cadastro aberto, sempre como Atendente (até 5 tentativas a cada 15 minutos) |
 | GET | `/usuarios/me` | Mostra o usuário logado |
 | PUT | `/usuarios/senha` | Troca a própria senha |
 | GET | `/usuarios` | Lista os usuários (só Admin) |

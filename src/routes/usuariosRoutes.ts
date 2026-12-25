@@ -18,6 +18,47 @@ const limiteSenha = rateLimit({
   message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
 });
 
+const limiteCadastro = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
+});
+
+/**
+ * @swagger
+ * /cadastro:
+ *   post:
+ *     summary: Cadastro aberto de um novo Atendente
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nome, email, senha]
+ *             properties:
+ *               nome:
+ *                 type: string
+ *                 example: Maria Silva
+ *               email:
+ *                 type: string
+ *                 example: maria@agencia.exemplo
+ *               senha:
+ *                 type: string
+ *                 example: senha-com-8-ou-mais
+ *     responses:
+ *       201:
+ *         description: Usuário criado com sucesso
+ *       400:
+ *         description: Dados inválidos ou e-mail em uso
+ *       429:
+ *         description: Muitas tentativas
+ */
+router.post('/cadastro', limiteCadastro, usuarioController.cadastrar);
+
 /**
  * @swagger
  * /usuarios:
