@@ -43,6 +43,8 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 - `ADMIN_EMAIL`: e-mail do primeiro usuário Admin.
 - `ADMIN_SENHA`: senha do primeiro usuário Admin.
 
+Com `MODO_DESENVOLVIMENTO=true`, a API também cria os usuários de demonstração do frontend (Ana Souza e Bruno Lima, atendentes), com a mesma senha do Admin.
+
 ## Documentação
 
 ### Ferramentas

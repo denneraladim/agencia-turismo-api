@@ -19,7 +19,7 @@ const loginLimiter = rateLimit({
  * @swagger
  * /login:
  *   post:
- *     summary: Faz login e devolve o token
+ *     summary: Realiza a autenticação do usuário
  *     description: Copie o token da resposta e cole no botão Authorize.
  *     security: []
  *     requestBody:
@@ -32,7 +32,7 @@ const loginLimiter = rateLimit({
  *             properties:
  *               email:
  *                 type: string
- *                 example: admin@agencia.com
+ *                 example: admin@agencia.exemplo
  *               senha:
  *                 type: string
  *                 example: sua-senha

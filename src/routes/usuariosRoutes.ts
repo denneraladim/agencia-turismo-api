@@ -22,12 +22,13 @@ const limiteSenha = rateLimit({
  * @swagger
  * /usuarios:
  *   get:
- *     summary: Lista os usuários (só Admin)
+ *     summary: Lista todos os usuários
+ *     description: Retorna um array com todos os usuários cadastrados. Somente Admin.
  *     responses:
  *       200:
- *         description: Lista de usuários
+ *         description: Lista de usuários retornada com sucesso
  *       401:
- *         description: Sem login
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       403:
  *         description: Sem permissão
  */
@@ -37,12 +38,13 @@ router.get('/usuarios', authenticate, authorize(Role.Admin), usuarioController.l
  * @swagger
  * /usuarios/me:
  *   get:
- *     summary: Mostra o usuário logado
+ *     summary: Retorna o perfil do usuário logado
+ *     description: Dados do próprio usuário (id, nome, email, role). Qualquer perfil.
  *     responses:
  *       200:
- *         description: Dados do usuário
+ *         description: Perfil do usuário logado
  *       401:
- *         description: Sem login
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  */
 router.get('/usuarios/me', authenticate, usuarioController.me);
 
@@ -50,7 +52,8 @@ router.get('/usuarios/me', authenticate, usuarioController.me);
  * @swagger
  * /usuarios:
  *   post:
- *     summary: Cria um usuário (só Admin)
+ *     summary: Cria um novo usuário
+ *     description: Registra um novo usuário com a senha informada. Somente Admin.
  *     requestBody:
  *       required: true
  *       content:
@@ -74,9 +77,13 @@ router.get('/usuarios/me', authenticate, usuarioController.me);
  *                 example: 2
  *     responses:
  *       201:
- *         description: Usuário criado
+ *         description: Usuário criado com sucesso
  *       400:
  *         description: Dados inválidos ou e-mail em uso
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
+ *       403:
+ *         description: Sem permissão
  */
 router.post('/usuarios', authenticate, authorize(Role.Admin), usuarioController.criar);
 
@@ -84,7 +91,8 @@ router.post('/usuarios', authenticate, authorize(Role.Admin), usuarioController.
  * @swagger
  * /usuarios/senha:
  *   put:
- *     summary: Troca a própria senha
+ *     summary: Altera a senha do usuário logado
+ *     description: Informa a senha atual e a nova senha. Os tokens antigos deixam de valer.
  *     requestBody:
  *       required: true
  *       content:
@@ -99,9 +107,13 @@ router.post('/usuarios', authenticate, authorize(Role.Admin), usuarioController.
  *                 type: string
  *     responses:
  *       200:
- *         description: Senha alterada
+ *         description: Senha alterada com sucesso
  *       400:
  *         description: Dados inválidos ou senha atual incorreta
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
+ *       429:
+ *         description: Muitas tentativas
  */
 router.put('/usuarios/senha', authenticate, limiteSenha, usuarioController.atualizarSenha);
 
@@ -109,7 +121,8 @@ router.put('/usuarios/senha', authenticate, limiteSenha, usuarioController.atual
  * @swagger
  * /usuarios/{id}:
  *   put:
- *     summary: Atualiza um usuário (só Admin)
+ *     summary: Atualiza um usuário existente
+ *     description: Altera nome, e-mail e role de um usuário pelo ID. Somente Admin. Não altera senha.
  *     parameters:
  *       - in: path
  *         name: id
@@ -135,7 +148,13 @@ router.put('/usuarios/senha', authenticate, limiteSenha, usuarioController.atual
  *                 example: 2
  *     responses:
  *       200:
- *         description: Usuário atualizado
+ *         description: Usuário atualizado com sucesso
+ *       400:
+ *         description: Dados inválidos
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
+ *       403:
+ *         description: Sem permissão
  *       404:
  *         description: Usuário não encontrado
  */
@@ -145,7 +164,8 @@ router.put('/usuarios/:id', authenticate, authorize(Role.Admin), usuarioControll
  * @swagger
  * /usuarios/{id}:
  *   delete:
- *     summary: Remove um usuário (só Admin)
+ *     summary: Remove um usuário
+ *     description: Exclui um usuário pelo ID. Somente Admin. Não permite excluir o próprio usuário.
  *     parameters:
  *       - in: path
  *         name: id
@@ -155,7 +175,13 @@ router.put('/usuarios/:id', authenticate, authorize(Role.Admin), usuarioControll
  *           example: 2
  *     responses:
  *       204:
- *         description: Usuário removido
+ *         description: Usuário removido com sucesso
+ *       400:
+ *         description: ID inválido ou autoexclusão
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
+ *       403:
+ *         description: Sem permissão
  *       404:
  *         description: Usuário não encontrado
  */

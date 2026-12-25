@@ -20,13 +20,22 @@ export function inserirUsuario(dados: Omit<Usuario, 'id' | 'tokenVersion'>): Usu
   return usuario;
 }
 
-// Sem banco, o primeiro Admin vem do .env a cada início do servidor.
-const { ADMIN_EMAIL, ADMIN_SENHA } = process.env;
+// Sem banco, os usuários iniciais são recriados a cada início do servidor.
+const { ADMIN_EMAIL, ADMIN_SENHA, MODO_DESENVOLVIMENTO } = process.env;
+const demonstracao = MODO_DESENVOLVIMENTO === 'true';
+
 if (ADMIN_EMAIL && ADMIN_SENHA) {
+  const senha = bcrypt.hashSync(ADMIN_SENHA, 10);
   inserirUsuario({
-    nome: 'Administrador',
+    nome: demonstracao ? 'Administrador Demo' : 'Administrador',
     email: ADMIN_EMAIL.trim().toLowerCase(),
-    senha: bcrypt.hashSync(ADMIN_SENHA, 10),
+    senha,
     role: Role.Admin,
   });
+
+  // Os mesmos usuários de demonstração do frontend, só em desenvolvimento.
+  if (demonstracao) {
+    inserirUsuario({ nome: 'Ana Souza', email: 'ana.souza@agencia.exemplo', senha, role: Role.Atendente });
+    inserirUsuario({ nome: 'Bruno Lima', email: 'bruno.lima@agencia.exemplo', senha, role: Role.Atendente });
+  }
 }

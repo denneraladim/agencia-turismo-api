@@ -8,7 +8,11 @@ const options: swaggerJSDoc.Options = {
     info: {
       title: 'Agência de Turismo API',
       version: '1.0.0',
-      description: 'Documentação da API da Agência de Turismo.',
+      description:
+        'Documentação da API da Agência de Turismo.\n\n' +
+        '**Autenticação:** faça login em `POST /login`, copie o token da resposta ' +
+        'e cole no botão Authorize. ' +
+        'Rotas protegidas respondem 401 sem login e 403 sem permissão.',
     },
     servers: [
       {
