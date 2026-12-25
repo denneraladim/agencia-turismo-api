@@ -1,3 +1,5 @@
+
+
 # Agência de Turismo API (Node)
 
 API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeScript e Express.
@@ -61,8 +63,15 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 
 ```
 src/
-├── app.ts      # configuração do Express, middlewares e rotas
-└── server.ts   # carrega o .env e inicia o servidor
+├── config/        # configurações da aplicação
+├── controllers/   # recebem as requisições e devolvem as respostas
+├── database/      # conexão e arquivos do banco de dados
+├── middlewares/   # funções executadas entre a requisição e a resposta
+├── routes/        # definição das rotas
+├── services/      # regras de negócio
+├── types/         # tipos do TypeScript
+├── app.ts         # configuração do Express, middlewares e rotas
+└── server.ts      # carrega o .env e inicia o servidor
 ```
 
 ## Próximos passos
