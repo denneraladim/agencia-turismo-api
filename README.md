@@ -99,7 +99,19 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 
 Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas a cada 15 minutos.
 
-> Os usuários ficam só na memória. Ao reiniciar o servidor, só o Admin do `.env` é recriado.
+#### Usuários de demonstração
+
+São os mesmos do frontend. Para o Admin ficar igual, use `ADMIN_EMAIL=admin@agencia.exemplo` no `.env`.
+
+| Nome | E-mail | Perfil |
+|---|---|---|
+| Administrador Demo | o `ADMIN_EMAIL` do `.env` | Admin |
+| Ana Souza | `ana.souza@agencia.exemplo` | Atendente |
+| Bruno Lima | `bruno.lima@agencia.exemplo` | Atendente |
+
+Os três usam a senha definida em `ADMIN_SENHA`. O frontend ainda não está ligado à API.
+
+> Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados: o Admin do `.env` e, em modo de desenvolvimento, Ana e Bruno.
 
 As rotas de destinos exigem login.
 
