@@ -20,6 +20,8 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
       npm i dotenv
       npm i --save-dev typescript tsx @types/node@22
       npm i --save-dev @types/express
+      npm i swagger-ui-express swagger-jsdoc
+      npm i --save-dev @types/swagger-ui-express @types/swagger-jsdoc
 
 ## Acesse a pasta do seu projeto no seu terminal
 
@@ -34,6 +36,8 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca publique os valores.
 
+- `MODO_DESENVOLVIMENTO`: `true` só no seu computador, liga o Swagger.
+
 ## Documentação
 
 ### Ferramentas
@@ -43,6 +47,13 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 - [TypeScript](https://www.typescriptlang.org/)
 - [dotenv](https://github.com/motdotla/dotenv)
 - [tsx](https://tsx.is/)
+- [Swagger](https://swagger.io/)
+
+### Swagger (API)
+
+Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMENTO=true` ao `.env` do seu computador, rode `npm run dev` e abra o endereço mostrado no terminal com `/api-docs` no final.
+
+> Nunca defina `MODO_DESENVOLVIMENTO` no servidor. Sem ela, a documentação fica desligada.
 
 ## Scripts
 
