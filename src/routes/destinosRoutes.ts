@@ -2,6 +2,7 @@
 
 import { Router } from 'express';
 import { DestinosController } from '../controllers/destinosController';
+import { authenticate } from '../middlewares/authenticate';
 
 const routes = Router();
 const destinosController = new DestinosController();
@@ -12,10 +13,12 @@ const destinosController = new DestinosController();
  *   get:
  *     summary: Lista todos os destinos
  *     responses:
+ *       401:
+ *         description: Sem login
  *       200:
  *         description: Lista de destinos retornada com sucesso
  */
-routes.get('/destinos', destinosController.listar);
+routes.get('/destinos', authenticate, destinosController.listar);
 
 /**
  * @swagger
@@ -30,6 +33,8 @@ routes.get('/destinos', destinosController.listar);
  *           type: integer
  *           example: 1
  *     responses:
+ *       401:
+ *         description: Sem login
  *       200:
  *         description: Destino encontrado com sucesso
  *       400:
@@ -37,7 +42,7 @@ routes.get('/destinos', destinosController.listar);
  *       404:
  *         description: Destino não encontrado
  */
-routes.get('/destinos/:id', destinosController.buscarPorId);
+routes.get('/destinos/:id', authenticate, destinosController.buscarPorId);
 
 /**
  * @swagger
@@ -67,12 +72,14 @@ routes.get('/destinos/:id', destinosController.buscarPorId);
  *                 type: boolean
  *                 example: true
  *     responses:
+ *       401:
+ *         description: Sem login
  *       201:
  *         description: Destino criado com sucesso
  *       400:
  *         description: Dados inválidos ou campos obrigatórios faltando
  */
-routes.post('/destinos', destinosController.criar);
+routes.post('/destinos', authenticate, destinosController.criar);
 
 /**
  * @swagger
@@ -106,6 +113,8 @@ routes.post('/destinos', destinosController.criar);
  *                 type: boolean
  *                 example: true
  *     responses:
+ *       401:
+ *         description: Sem login
  *       200:
  *         description: Destino atualizado com sucesso
  *       400:
@@ -113,7 +122,7 @@ routes.post('/destinos', destinosController.criar);
  *       404:
  *         description: Destino não encontrado
  */
-routes.put('/destinos/:id', destinosController.atualizar);
+routes.put('/destinos/:id', authenticate, destinosController.atualizar);
 
 /**
  * @swagger
@@ -128,6 +137,8 @@ routes.put('/destinos/:id', destinosController.atualizar);
  *           type: integer
  *           example: 1
  *     responses:
+ *       401:
+ *         description: Sem login
  *       204:
  *         description: Destino removido com sucesso (Sem conteúdo)
  *       400:
@@ -135,6 +146,6 @@ routes.put('/destinos/:id', destinosController.atualizar);
  *       404:
  *         description: Destino não encontrado
  */
-routes.delete('/destinos/:id', destinosController.deletar);
+routes.delete('/destinos/:id', authenticate, destinosController.deletar);
 
 export default routes;

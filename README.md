@@ -99,7 +99,7 @@ Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login 
 
 > Os usuários ficam só na memória. Ao reiniciar o servidor, só o Admin do `.env` é recriado.
 
-As rotas de destinos ainda não exigem login.
+As rotas de destinos exigem login.
 
 ### Destinos
 
@@ -131,7 +131,7 @@ src/
 - [ ] CRUD de clientes, pacotes e reservas
 - [ ] Banco de dados
 - [ ] Validação e tratamento de erros
-- [ ] Proteger as rotas de destinos com login
+- [x] Proteger as rotas de destinos com login
 
 ## Licença
 
