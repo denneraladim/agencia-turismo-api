@@ -24,6 +24,8 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
       npm i --save-dev @types/swagger-ui-express @types/swagger-jsdoc
       npm i bcryptjs jsonwebtoken express-rate-limit
       npm i --save-dev @types/jsonwebtoken
+      npm i cors
+      npm i --save-dev @types/cors
 
 ## Acesse a pasta do seu projeto no seu terminal
 
@@ -42,6 +44,7 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
 - `ADMIN_EMAIL`: e-mail do primeiro usuário Admin.
 - `ADMIN_SENHA`: senha do primeiro usuário Admin.
+- `CORS_ORIGEM`: endereço do site que pode chamar a API (mais de um: separe por vírgula). Em modo de desenvolvimento, sem essa variável, é liberado `http://localhost:5174`, o endereço do frontend local.
 
 Com `MODO_DESENVOLVIMENTO=true`, a API também cria os usuários de demonstração do frontend (Ana Souza e Bruno Lima, atendentes), com a mesma senha do Admin.
 
@@ -58,6 +61,7 @@ Com `MODO_DESENVOLVIMENTO=true`, a API também cria os usuários de demonstraç�
 - [bcryptjs](https://github.com/dcodeIO/bcrypt.js)
 - [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)
 - [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit)
+- [cors](https://github.com/expressjs/cors)
 
 ### Swagger (API)
 
@@ -109,7 +113,7 @@ São os mesmos do frontend. Para o Admin ficar igual, use `ADMIN_EMAIL=admin@age
 | Ana Souza | `ana.souza@agencia.exemplo` | Atendente |
 | Bruno Lima | `bruno.lima@agencia.exemplo` | Atendente |
 
-Os três usam a senha definida em `ADMIN_SENHA`. O frontend ainda não está ligado à API.
+Os três começam com a senha definida em `ADMIN_SENHA`. O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login e os usuários.
 
 > Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados: o Admin do `.env` e, em modo de desenvolvimento, Ana e Bruno.
 

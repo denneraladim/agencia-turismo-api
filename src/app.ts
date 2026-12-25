@@ -1,4 +1,5 @@
 import express from 'express';
+import { corsConfigurado } from './config/cors';
 import LoginRoutes from './routes/LoginRoutes';
 import usuariosRoutes from './routes/usuariosRoutes';
 import destinosRoutes from './routes/destinosRoutes';
@@ -6,6 +7,7 @@ import { setupSwagger } from './config/swagger';
 
 const app = express();
 
+app.use(corsConfigurado);
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
