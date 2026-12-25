@@ -1,0 +1,14 @@
+import type { Role } from '../config/roles';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        sub: number;
+        role: Role;
+      };
+    }
+  }
+}
+
+export {};

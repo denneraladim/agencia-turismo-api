@@ -4,7 +4,7 @@
 
 API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeScript e Express.
 
-> Projeto em fase inicial: há a rota de verificação `/health` e o CRUD de destinos, ainda sem banco de dados.
+> Projeto em fase inicial: há a rota de verificação `/health`, login, usuários e o CRUD de destinos, ainda sem banco de dados.
 
 ## Como rodar este projeto?
 
@@ -22,6 +22,8 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
       npm i --save-dev @types/express
       npm i swagger-ui-express swagger-jsdoc
       npm i --save-dev @types/swagger-ui-express @types/swagger-jsdoc
+      npm i bcryptjs jsonwebtoken express-rate-limit
+      npm i --save-dev @types/jsonwebtoken
 
 ## Acesse a pasta do seu projeto no seu terminal
 
@@ -37,6 +39,9 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca publique os valores.
 
 - `MODO_DESENVOLVIMENTO`: `true` só no seu computador, liga o Swagger.
+- `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
+- `ADMIN_EMAIL`: e-mail do primeiro usuário Admin.
+- `ADMIN_SENHA`: senha do primeiro usuário Admin.
 
 ## Documentação
 
@@ -48,6 +53,9 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 - [dotenv](https://github.com/motdotla/dotenv)
 - [tsx](https://tsx.is/)
 - [Swagger](https://swagger.io/)
+- [bcryptjs](https://github.com/dcodeIO/bcrypt.js)
+- [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)
+- [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit)
 
 ### Swagger (API)
 
@@ -69,11 +77,29 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | Método | Rota | Resposta |
 |---|---|---|
 | GET | `/health` | `{ "status": "ok" }` |
+| POST | `/login` | Faz login e devolve o token |
+| GET | `/usuarios/me` | Mostra o usuário logado |
+| PUT | `/usuarios/senha` | Troca a própria senha |
+| GET | `/usuarios` | Lista os usuários (só Admin) |
+| POST | `/usuarios` | Cria um usuário (só Admin) |
+| PUT | `/usuarios/:id` | Atualiza um usuário (só Admin) |
+| DELETE | `/usuarios/:id` | Apaga um usuário (só Admin) |
 | GET | `/destinos` | Lista todos os destinos |
 | GET | `/destinos/:id` | Busca um destino pelo ID |
 | POST | `/destinos` | Cria um destino |
 | PUT | `/destinos/:id` | Atualiza um destino |
 | DELETE | `/destinos/:id` | Apaga um destino |
+
+### Login e usuários
+
+1. Faça `POST /login` com o e-mail e a senha do `.env`.
+2. Envie o token no cabeçalho `Authorization: Bearer <token>`. No Swagger, cole o token no botão **Authorize**.
+
+Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas a cada 15 minutos.
+
+> Os usuários ficam só na memória. Ao reiniciar o servidor, só o Admin do `.env` é recriado.
+
+As rotas de destinos ainda não exigem login.
 
 ### Destinos
 
@@ -101,10 +127,11 @@ src/
 ## Próximos passos
 
 - [x] CRUD de destinos
+- [x] Login e usuários
 - [ ] CRUD de clientes, pacotes e reservas
 - [ ] Banco de dados
 - [ ] Validação e tratamento de erros
-- [ ] Autenticação
+- [ ] Proteger as rotas de destinos com login
 
 ## Licença
 
