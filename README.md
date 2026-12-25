@@ -1,52 +1,46 @@
-# agencia-turismo-api
+# Agência de Turismo API (Node)
 
-API para gerenciamento de agência de turismo, com Node.js, Express e TypeScript.
+API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeScript e Express.
 
 > Projeto em fase inicial: por enquanto há apenas a rota de verificação `/health`.
 
-## Tecnologias
+## Como rodar este projeto?
 
-- [Node.js](https://nodejs.org/)
-- [Express 5](https://expressjs.com/)
+      git clone https://github.com/denneraladim/agencia-turismo-api.git
+
+## Criação do projeto
+
+      npm init -y
+
+## Bibliotecas
+
+      npm i express
+      npm i dotenv
+      npm i --save-dev typescript tsx @types/node@22
+      npm i --save-dev @types/express
+
+## Acesse a pasta do seu projeto no seu terminal
+
+      cd agencia-turismo-api
+      npm install
+
+## Inicie a aplicação
+
+      npm run dev
+
+## Variáveis de Ambiente
+
+Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca publique os valores.
+
+## Documentação
+
+### Ferramentas
+
+- [Node.js](https://nodejs.org/pt-br) 22 ou superior
+- [Express](https://expressjs.com/pt-br/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [dotenv](https://github.com/motdotla/dotenv)
 - [tsx](https://tsx.is/)
-
-## Pré-requisitos
-
-- Node.js 22 ou superior
-- npm
-
-## Instalação
-
-```bash
-git clone https://github.com/denneraladim/agencia-turismo-api.git
-cd agencia-turismo-api
-npm install
-```
-
-Crie um arquivo `.env` na raiz do projeto:
-
-```
-PORT=3000
-```
-
-## Como executar
-
-Em desenvolvimento (reinicia a cada alteração):
-
-```bash
-npm run dev
-```
-
-Em produção:
-
-```bash
-npm run build
-npm start
-```
-
-A API fica disponível em `http://localhost:3000`.
 
 ## Scripts
 
@@ -82,3 +76,6 @@ src/
 ## Licença
 
 [MIT](LICENSE)
+
+
+# Projeto em Andamento
