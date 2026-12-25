@@ -4,7 +4,7 @@
 
 API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeScript e Express.
 
-> Projeto em fase inicial: por enquanto há apenas a rota de verificação `/health`.
+> Projeto em fase inicial: há a rota de verificação `/health` e o CRUD de destinos, ainda sem banco de dados.
 
 ## Como rodar este projeto?
 
@@ -58,6 +58,19 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 | Método | Rota | Resposta |
 |---|---|---|
 | GET | `/health` | `{ "status": "ok" }` |
+| GET | `/destinos` | Lista todos os destinos |
+| GET | `/destinos/:id` | Busca um destino pelo ID |
+| POST | `/destinos` | Cria um destino |
+| PUT | `/destinos/:id` | Atualiza um destino |
+| DELETE | `/destinos/:id` | Apaga um destino |
+
+### Destinos
+
+Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e `ativo` (padrão `true`).
+
+      { "nome": "Gramado", "pais": "Brasil" }
+
+> Os destinos ficam só na memória e são apagados quando o servidor reinicia.
 
 ## Estrutura
 
@@ -76,7 +89,7 @@ src/
 
 ## Próximos passos
 
-- [ ] CRUD de destinos
+- [x] CRUD de destinos
 - [ ] CRUD de clientes, pacotes e reservas
 - [ ] Banco de dados
 - [ ] Validação e tratamento de erros
