@@ -6,15 +6,6 @@ const app = express();
 
 app.use(express.json());
 
-/**
- * @swagger
- * /health:
- *   get:
- *     summary: Verifica se a API está no ar
- *     responses:
- *       200:
- *         description: API funcionando
- */
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
 });
