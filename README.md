@@ -44,8 +44,7 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno, criados só em modo de desenvolvimento.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
-- `CORS_ORIGEM`: endereço do site que pode chamar a API (mais de um: separe por vírgula). Em modo de desenvolvimento, sem essa variável, é liberado `http://localhost:5174`, o endereço do frontend local.
-- `URL_FRONTEND`: endereço do site usado no link de redefinição de senha. Sem ela, é `http://localhost:5174`.
+- `FRONTEND_URL`: endereço do site, liberado para chamar a API e usado no link de redefinição de senha. Para liberar mais de um, separe por vírgula (o link usa o primeiro). Em modo de desenvolvimento, sem essa variável, é `http://localhost:5174`, o endereço do frontend local.
 
 ## Documentação
 
@@ -138,7 +137,7 @@ As rotas de destinos exigem login.
 
 ### Esqueci a senha
 
-Com `MODO_DESENVOLVIMENTO=true`, o pedido escreve no terminal um link de redefinição, de uso único e válido por 30 minutos. Não há envio de e-mail: em um site real, o link iria por e-mail. O endereço do site no link é `http://localhost:5174`; para outro, defina `URL_FRONTEND`.
+Com `MODO_DESENVOLVIMENTO=true`, o pedido escreve no terminal um link de redefinição, de uso único e válido por 30 minutos. Não há envio de e-mail: em um site real, o link iria por e-mail. O endereço do site no link é `http://localhost:5174`; para outro, defina `FRONTEND_URL`.
 
 ### Destinos
 

@@ -22,7 +22,7 @@ export const esqueciSenha = (req: Request, res: Response) => {
   if (usuario && !usuario.demo) {
     const codigo = randomBytes(32).toString('hex');
     usuario.redefinicao = { hash: hashDe(codigo), expira: Date.now() + VALIDADE };
-    const site = process.env.URL_FRONTEND ?? 'http://localhost:5174';
+    const site = process.env.FRONTEND_URL?.split(',')[0].trim().replace(/\/$/, '') || 'http://localhost:5174';
     console.log(`Redefinição de senha (vale 30 minutos): ${site}/redefinir-senha#${codigo}`);
   }
 
