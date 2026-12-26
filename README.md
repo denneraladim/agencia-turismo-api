@@ -226,16 +226,6 @@ src/
 └── server.ts      # carrega o .env, prepara o banco e inicia o servidor
 ```
 
-## Próximos passos
-
-- [x] CRUD de destinos
-- [x] Login e usuários
-- [ ] CRUD de clientes, pacotes e reservas
-- [x] Banco de dados
-- [ ] Validação e tratamento de erros
-- [x] Proteger a edição de destinos
-- [x] Site lendo os destinos do banco
-
 ## Hospedagem
 
 ### Render
