@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
-import { inserirPedido, pedidos, type Pedido } from '../database/pedidos';
+import { idValido } from '../database/conexao';
+import { inserirPedido, listarPedidos, marcarAtendido, type Pedido } from '../database/pedidos';
 
 const textoValido = (v: unknown): v is string =>
   typeof v === 'string' && v.trim().length > 0 && v.length <= 100;
@@ -25,22 +26,21 @@ export class PedidosController {
       return res.status(400).json({ error: 'Informe um telefone válido.' });
     }
 
-    inserirPedido({ nome: nome.trim(), telefone: telefone.trim(), destino: destino.trim() });
+    await inserirPedido({ nome: nome.trim(), telefone: telefone.trim(), destino: destino.trim() });
     return res.status(201).json({ message: 'Pedido recebido.' });
   }
 
-  // Os mais novos primeiro.
   public async listar(_req: Request, res: Response): Promise<Response> {
-    return res.json(pedidos.map(publico).reverse());
+    return res.json((await listarPedidos()).map(publico));
   }
 
   public async atender(req: Request, res: Response): Promise<Response> {
-    const pedido = pedidos.find((p) => p.id === Number(req.params.id));
+    const id = Number(req.params.id);
+    const pedido = idValido(id) ? await marcarAtendido(id) : undefined;
     if (!pedido) {
       return res.status(404).json({ error: 'Pedido não encontrado.' });
     }
 
-    pedido.atendido = true;
     return res.json(publico(pedido));
   }
 }

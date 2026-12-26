@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type ErrorRequestHandler } from 'express';
 import { corsConfigurado } from './config/cors';
 import LoginRoutes from './routes/LoginRoutes';
 import usuariosRoutes from './routes/usuariosRoutes';
@@ -31,5 +31,13 @@ app.use(pedidosRoutes);
 if (process.env.MODO_DESENVOLVIMENTO === 'true') {
   setupSwagger(app);
 }
+
+// Erros inesperados (banco fora do ar, por exemplo) sem mostrar detalhes internos.
+const tratarErro: ErrorRequestHandler = (erro, _req, res, _next) => {
+  const status = erro.status ?? 500;
+  if (status >= 500) console.error(erro);
+  res.status(status).json({ error: status >= 500 ? 'Erro interno. Tente novamente.' : 'Requisição inválida.' });
+};
+app.use(tratarErro);
 
 export default app;

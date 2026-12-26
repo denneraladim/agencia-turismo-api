@@ -3,7 +3,19 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { Role } from '../config/roles';
-import { inserirUsuario, protegido, usuarios, type Usuario } from '../database/usuarios';
+import { idValido } from '../database/conexao';
+import {
+  alterarUsuario,
+  buscarDemo,
+  buscarPorEmail,
+  buscarPorId,
+  excluirUsuario,
+  inserirUsuario,
+  listarUsuarios,
+  protegido,
+  trocarSenha,
+  type Usuario,
+} from '../database/usuarios';
 
 // Nunca devolve o hash da senha.
 const publico = ({ id, nome, email, role }: Usuario) => ({ id, nome, email, role });
@@ -16,8 +28,8 @@ const mascarar = (email: string) => {
 
 // Com a demonstração ligada, qualquer visitante vira Admin, então os e-mails
 // dos outros usuários aparecem escondidos. Em desenvolvimento aparecem completos.
-const visivelPara = (req: Request) => {
-  const ocultar = process.env.MODO_DESENVOLVIMENTO !== 'true' && usuarios.some((u) => u.demo);
+const visivelPara = async (req: Request) => {
+  const ocultar = process.env.MODO_DESENVOLVIMENTO !== 'true' && Boolean(await buscarDemo());
 
   return (usuario: Usuario) => {
     const dados = { ...publico(usuario), protegido: protegido(usuario) };
@@ -33,8 +45,10 @@ const senhaValida = (v: unknown): v is string =>
   typeof v === 'string' && v.length >= 8 && Buffer.byteLength(v) <= 72;
 const roleValida = (v: unknown): v is Role => v === Role.Admin || v === Role.Atendente;
 
-const emailEmUso = (email: string, ignorarId?: number) =>
-  usuarios.some((u) => u.email === email && u.id !== ignorarId);
+const emailEmUso = async (email: string, ignorarId?: number) => {
+  const dono = await buscarPorEmail(email);
+  return dono !== undefined && dono.id !== ignorarId;
+};
 
 export class UsuarioController {
   // Cadastro aberto: o perfil é sempre Atendente, mesmo que o corpo peça outro.
@@ -45,11 +59,12 @@ export class UsuarioController {
   };
 
   public async listar(req: Request, res: Response): Promise<Response> {
-    return res.json(usuarios.map(visivelPara(req)));
+    const visivel = await visivelPara(req);
+    return res.json((await listarUsuarios()).map(visivel));
   }
 
   public async me(req: Request, res: Response): Promise<Response> {
-    const usuario = usuarios.find((u) => u.id === req.user?.sub);
+    const usuario = await buscarPorId(req.user!.sub);
     if (!usuario) {
       return res.status(401).json({ message: 'Usuário não encontrado' });
     }
@@ -71,23 +86,26 @@ export class UsuarioController {
 
     const hash = await bcrypt.hash(senha, 10);
     const emailFinal = email.trim().toLowerCase();
-    if (emailEmUso(emailFinal)) {
+    if (await emailEmUso(emailFinal)) {
       return res.status(400).json({ error: 'Este e-mail já está em uso.' });
     }
 
-    const usuario = inserirUsuario({
+    const usuario = await inserirUsuario({
       nome: nome.trim(),
       email: emailFinal,
       senha: hash,
       role,
       visitante: visitante === true, // pelo Express, o 3º argumento é o next
     });
-    return res.status(201).json(visivelPara(req)(usuario));
+    if (!usuario) {
+      return res.status(400).json({ error: 'Este e-mail já está em uso.' });
+    }
+    return res.status(201).json((await visivelPara(req))(usuario));
   }
 
   public async atualizar(req: Request, res: Response): Promise<Response> {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!idValido(id)) {
       return res.status(400).json({ error: 'ID do usuário não informado ou inválido.' });
     }
 
@@ -102,7 +120,7 @@ export class UsuarioController {
       return res.status(400).json({ error: 'Role inválida.' });
     }
 
-    const usuario = usuarios.find((u) => u.id === id);
+    const usuario = await buscarPorId(id);
     if (!usuario) {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
     }
@@ -116,15 +134,17 @@ export class UsuarioController {
     // o formulário devolve o e-mail escondido quando ele não foi trocado
     const informado = email?.trim().toLowerCase();
     const emailFinal = informado === mascarar(usuario.email) ? undefined : informado;
-    if (emailFinal && emailEmUso(emailFinal, id)) {
+    if (emailFinal && (await emailEmUso(emailFinal, id))) {
       return res.status(400).json({ error: 'Este e-mail já está em uso.' });
     }
 
-    usuario.nome = nome?.trim() ?? usuario.nome;
-    usuario.email = emailFinal ?? usuario.email;
-    usuario.role = role ?? usuario.role;
-
-    return res.json(visivelPara(req)(usuario));
+    const alterado = await alterarUsuario({
+      id,
+      nome: nome?.trim() ?? usuario.nome,
+      email: emailFinal ?? usuario.email,
+      role: role ?? usuario.role,
+    });
+    return res.json((await visivelPara(req))(alterado!));
   }
 
   public async atualizarSenha(req: Request, res: Response): Promise<Response> {
@@ -134,7 +154,7 @@ export class UsuarioController {
       return res.status(400).json({ erro: 'Informe a senha atual e uma nova senha de 8 a 72 caracteres.' });
     }
 
-    const usuario = usuarios.find((u) => u.id === req.user?.sub);
+    const usuario = await buscarPorId(req.user!.sub);
     if (!usuario) {
       return res.status(404).json({ erro: 'Usuário não encontrado.' });
     }
@@ -145,31 +165,30 @@ export class UsuarioController {
       return res.status(400).json({ erro: 'A senha atual está incorreta.' });
     }
 
-    usuario.senha = await bcrypt.hash(novaSenha, 10);
-    usuario.tokenVersion++; // derruba os tokens antigos
+    await trocarSenha(usuario.id, await bcrypt.hash(novaSenha, 10)); // derruba os tokens antigos
 
     return res.json({ message: 'Senha alterada. Faça login novamente.' });
   }
 
   public async deletar(req: Request, res: Response): Promise<Response> {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!idValido(id)) {
       return res.status(400).json({ error: 'ID do usuário não informado ou inválido.' });
     }
     if (id === req.user?.sub) {
       return res.status(400).json({ error: 'Você não pode excluir o próprio usuário.' });
     }
 
-    const indice = usuarios.findIndex((u) => u.id === id);
-    if (indice === -1) {
+    const usuario = await buscarPorId(id);
+    if (!usuario) {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
     }
 
-    if (protegido(usuarios[indice]!)) {
+    if (protegido(usuario)) {
       return res.status(403).json({ error: 'Este usuário é protegido e não pode ser excluído.' });
     }
 
-    usuarios.splice(indice, 1);
+    await excluirUsuario(id);
     return res.status(204).send();
   }
 }

@@ -3,7 +3,7 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { usuarios, type Usuario } from '../database/usuarios';
+import { buscarDemo, buscarPorEmail, type Usuario } from '../database/usuarios';
 
 const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
   const token = jwt.sign({ sub: String(usuario.id), ver: usuario.tokenVersion }, secret, {
@@ -18,13 +18,13 @@ const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
 };
 
 // Entra na conta de demonstração, sem senha.
-export const loginDemo = (_req: Request, res: Response) => {
+export const loginDemo = async (_req: Request, res: Response) => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
     return res.status(500).json({ erro: 'Configuração de autenticação ausente.' });
   }
 
-  const usuario = usuarios.find((u) => u.demo);
+  const usuario = await buscarDemo();
   if (!usuario) {
     return res.status(404).json({ erro: 'O acesso de demonstração está desligado.' });
   }
@@ -47,7 +47,7 @@ export const login = async (req: Request, res: Response) => {
     return res.status(500).json({ erro: 'Configuração de autenticação ausente.' });
   }
 
-  const usuario = usuarios.find((u) => u.email === email.trim().toLowerCase());
+  const usuario = await buscarPorEmail(email.trim().toLowerCase());
   if (!usuario || !(await bcrypt.compare(senha, usuario.senha))) {
     return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
   }

@@ -6,7 +6,7 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 🔗 Site que usa esta API: https://agencia-turismo-frontend.vercel.app/
 
-> Projeto de portfólio: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados na memória (ainda sem banco de dados).
+> Projeto de portfólio: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados em um banco PostgreSQL ([Neon](https://neon.com/)).
 
 ## Como rodar este projeto
 
@@ -24,7 +24,10 @@ Crie o arquivo `.env` na raiz do projeto:
 MODO_DESENVOLVIMENTO=true
 JWT_SECRET=troque-por-um-texto-longo-e-aleatorio
 ADMIN_SENHA=escolha-uma-senha
+DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
 ```
+
+O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto. As tabelas são criadas sozinhas quando a API inicia.
 
 Depois inicie a aplicação:
 
@@ -46,12 +49,15 @@ Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada 
       npm i --save-dev @types/jsonwebtoken
       npm i cors
       npm i --save-dev @types/cors
+      npm i pg
+      npm i --save-dev @types/pg
 
 ## Variáveis de Ambiente
 
 No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores.
 
 - `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nunca defina no servidor.
+- `DATABASE_URL`: endereço de conexão do PostgreSQL. Contém a senha do banco.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno em modo de desenvolvimento. No servidor publicado não é usada.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
@@ -63,6 +69,7 @@ No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os v
 
 - [Node.js](https://nodejs.org/pt-br) 22 ou superior
 - [Express](https://expressjs.com/pt-br/)
+- [PostgreSQL](https://www.postgresql.org/) no [Neon](https://neon.com/), com [node-postgres](https://node-postgres.com/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [dotenv](https://github.com/motdotla/dotenv)
 - [tsx](https://tsx.is/)
@@ -133,7 +140,7 @@ Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" 
 
 No servidor publicado, o único Admin é o de demonstração, que só existe com `ADMIN_DEMO=true`. O `/cadastro` cria apenas Atendentes e, sem essa variável, a API começa sem nenhum usuário.
 
-O visitante ainda pode criar, editar e excluir as demais contas: os usuários de exemplo e os criados pelo próprio Admin. Os dados ficam na memória e somem quando o servidor reinicia.
+O visitante ainda pode criar, editar e excluir as demais contas: os usuários de exemplo e os criados pelo próprio Admin. Os dados ficam no banco e continuam depois que o servidor reinicia. São guardadas só as 20 contas de visitantes mais recentes.
 
 #### Usuários de demonstração
 
@@ -146,7 +153,9 @@ Com `ADMIN_DEMO` ou em modo de desenvolvimento, existe o **Visitante Demo** (Adm
 
 O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login, os usuários e os pedidos.
 
-> Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados.
+> Os usuários ficam no banco. Ao iniciar, a API só recria os usuários de demonstração que estiverem faltando.
+>
+> Use um banco (ou um *branch* do Neon) no computador e outro no servidor publicado, para os testes não aparecerem no site.
 
 ### Esqueci a senha
 
@@ -162,7 +171,7 @@ O link vale por 30 minutos e só pode ser usado uma vez. Ele aponta para `http:/
 
 Qualquer visitante envia `nome`, `telefone` e `destino`. A lista exige login. No servidor publicado, mostra só os 4 últimos dígitos do telefone; em modo de desenvolvimento, o número completo. Como qualquer pessoa pode entrar como Admin de demonstração, o nome enviado por um visitante fica visível para outros: use dados inventados.
 
-Ficam guardados os 50 pedidos mais recentes, na memória. Não há rota para excluir. Com `ADMIN_DEMO` ou em modo de desenvolvimento, a lista começa com dois pedidos fictícios.
+Ficam guardados os 50 pedidos mais recentes, no banco. Não há rota para excluir. Com `ADMIN_DEMO` ou em modo de desenvolvimento, a lista começa com dois pedidos fictícios.
 
 ### Destinos
 
@@ -172,7 +181,7 @@ Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e 
 
       { "nome": "Gramado", "pais": "Brasil" }
 
-> Os destinos ficam só na memória e são apagados quando o servidor reinicia.
+> Os destinos ficam no banco.
 
 ## Estrutura
 
@@ -180,12 +189,12 @@ Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e 
 src/
 ├── config/        # configurações da aplicação
 ├── controllers/   # recebem as requisições e devolvem as respostas
-├── database/      # usuários e pedidos guardados na memória
+├── database/      # conexão, tabelas e consultas ao PostgreSQL
 ├── middlewares/   # funções executadas entre a requisição e a resposta
 ├── routes/        # definição das rotas
 ├── types/         # tipos do TypeScript
 ├── app.ts         # configuração do Express, middlewares e rotas
-└── server.ts      # carrega o .env e inicia o servidor
+└── server.ts      # carrega o .env, prepara o banco e inicia o servidor
 ```
 
 ## Próximos passos
@@ -193,7 +202,7 @@ src/
 - [x] CRUD de destinos
 - [x] Login e usuários
 - [ ] CRUD de clientes, pacotes e reservas
-- [ ] Banco de dados
+- [x] Banco de dados
 - [ ] Validação e tratamento de erros
 - [x] Proteger as rotas de destinos com login
 
@@ -206,7 +215,7 @@ A API roda no Render: https://agencia-turismo-api-utdu.onrender.com/health
 O site fica na Vercel: https://agencia-turismo-frontend.vercel.app
 
 - As variáveis de ambiente de produção (veja [Variáveis de Ambiente](#variáveis-de-ambiente)) são configuradas no painel do Render, nunca no código.
-- No Render são usadas `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_DEMO` e `NODE_VERSION` (`22`). Não defina `MODO_DESENVOLVIMENTO`.
+- No Render são usadas `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_DEMO` e `NODE_VERSION` (`22`). Não defina `MODO_DESENVOLVIMENTO`.
 - Build: `npm install --include=dev && npm run build`. Início: `npm run start`.
 - No plano gratuito o servidor dorme quando fica sem uso, então o primeiro acesso pode demorar um pouco.
 

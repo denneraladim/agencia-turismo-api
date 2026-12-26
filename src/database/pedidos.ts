@@ -1,26 +1,45 @@
+import { consultar } from './conexao';
+
 export interface Pedido {
   id: number;
   nome: string;
   telefone: string;
   destino: string;
-  data: string; // ISO 8601
+  data: Date;
   atendido: boolean;
 }
 
-// Dados em memória até o banco de dados ser conectado.
-export const pedidos: Pedido[] = [];
 const LIMITE = 50;
-let proximoId = 1;
 
-export function inserirPedido(dados: Omit<Pedido, 'id' | 'data' | 'atendido'>): Pedido {
-  const pedido: Pedido = { id: proximoId++, data: new Date().toISOString(), atendido: false, ...dados };
-  pedidos.push(pedido);
-  if (pedidos.length > LIMITE) pedidos.shift(); // descarta o mais antigo
+// Os mais novos primeiro.
+export const listarPedidos = () => consultar<Pedido>('SELECT * FROM pedidos ORDER BY id DESC');
+
+export async function inserirPedido(
+  { nome, telefone, destino }: Pick<Pedido, 'nome' | 'telefone' | 'destino'>,
+  atendido = false,
+) {
+  await consultar('INSERT INTO pedidos (nome, telefone, destino, atendido) VALUES ($1, $2, $3, $4)', [
+    nome,
+    telefone,
+    destino,
+    atendido,
+  ]);
+  // descarta os mais antigos
+  await consultar('DELETE FROM pedidos WHERE id NOT IN (SELECT id FROM pedidos ORDER BY id DESC LIMIT $1)', [
+    LIMITE,
+  ]);
+}
+
+export async function marcarAtendido(id: number) {
+  const [pedido] = await consultar<Pedido>('UPDATE pedidos SET atendido = TRUE WHERE id = $1 RETURNING *', [id]);
   return pedido;
 }
 
 // Exemplos para a lista não começar vazia na demonstração.
-if (process.env.ADMIN_DEMO === 'true' || process.env.MODO_DESENVOLVIMENTO === 'true') {
-  inserirPedido({ nome: 'João Exemplo', telefone: '(21) 90000-5678', destino: 'Ouro Preto' }).atendido = true;
-  inserirPedido({ nome: 'Maria Exemplo', telefone: '(31) 90000-1234', destino: 'Gramado' });
+export async function semearPedidos() {
+  if (process.env.ADMIN_DEMO !== 'true' && process.env.MODO_DESENVOLVIMENTO !== 'true') return;
+  if ((await consultar('SELECT 1 FROM pedidos LIMIT 1')).length > 0) return;
+
+  await inserirPedido({ nome: 'João Exemplo', telefone: '(21) 90000-5678', destino: 'Ouro Preto' }, true);
+  await inserirPedido({ nome: 'Maria Exemplo', telefone: '(31) 90000-1234', destino: 'Gramado' });
 }

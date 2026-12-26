@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
-import { usuarios } from '../database/usuarios';
+import { buscarPorId } from '../database/usuarios';
 
-export function authenticate(req: Request, res: Response, next: NextFunction) {
+export async function authenticate(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
 
   if (!header?.startsWith('Bearer ')) {
@@ -21,7 +21,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     return res.status(401).json({ message: 'Token inválido ou expirado' });
   }
 
-  const usuario = usuarios.find((u) => u.id === Number(payload.sub));
+  const usuario = await buscarPorId(Number(payload.sub));
   if (!usuario || usuario.tokenVersion !== payload.ver) {
     return res.status(401).json({ message: 'Sessão encerrada. Faça login novamente.' });
   }
