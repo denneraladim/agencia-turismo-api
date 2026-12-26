@@ -1,6 +1,5 @@
 import { prisma } from './conexao';
 import { semearDestinos } from './destinos';
-import { semearPedidos } from './pedidos';
 import { semearUsuarios } from './usuarios';
 
 const TABELAS = [
@@ -48,5 +47,4 @@ export async function prepararBanco() {
   }
   await semearDestinos();
   await semearUsuarios();
-  await semearPedidos();
 }

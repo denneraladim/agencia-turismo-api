@@ -8,11 +8,8 @@ const LIMITE = 50;
 // Os mais novos primeiro.
 export const listarPedidos = () => prisma.pedido.findMany({ orderBy: { id: 'desc' } });
 
-export async function inserirPedido(
-  { nome, telefone, destino }: Pick<Pedido, 'nome' | 'telefone' | 'destino'>,
-  atendido = false,
-) {
-  await prisma.pedido.create({ data: { nome, telefone, destino, atendido } });
+export async function inserirPedido({ nome, telefone, destino }: Pick<Pedido, 'nome' | 'telefone' | 'destino'>) {
+  await prisma.pedido.create({ data: { nome, telefone, destino } });
 
   // descarta os mais antigos
   const [excedente] = await prisma.pedido.findMany({
@@ -32,13 +29,4 @@ export async function marcarAtendido(id: number) {
 export async function excluirPedido(id: number) {
   const { count } = await prisma.pedido.deleteMany({ where: { id } });
   return count > 0;
-}
-
-// Exemplos para a lista não começar vazia na demonstração.
-export async function semearPedidos() {
-  if (process.env.ADMIN_DEMO !== 'true' && process.env.MODO_DESENVOLVIMENTO !== 'true') return;
-  if (await prisma.pedido.findFirst({ select: { id: true } })) return;
-
-  await inserirPedido({ nome: 'João Exemplo', telefone: '(21) 90000-5678', destino: 'Ouro Preto' }, true);
-  await inserirPedido({ nome: 'Maria Exemplo', telefone: '(31) 90000-1234', destino: 'Gramado' });
 }

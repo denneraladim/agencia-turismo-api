@@ -190,7 +190,7 @@ O link vale por 30 minutos e só pode ser usado uma vez. Ele aponta para `http:/
 
 Qualquer visitante envia `nome`, `telefone` e `destino`. A lista exige login. No servidor publicado, mostra só os 4 últimos dígitos do telefone; em modo de desenvolvimento, o número completo. Como qualquer pessoa pode entrar como Admin de demonstração, o nome enviado por um visitante fica visível para outros: use dados inventados.
 
-Ficam guardados os 50 pedidos mais recentes, no banco. Só o Admin exclui, e apenas em modo de desenvolvimento (no servidor publicado qualquer visitante vira Admin). Se todos forem excluídos, os dois exemplos voltam quando a API reiniciar. Com `ADMIN_DEMO` ou em modo de desenvolvimento, a lista começa com dois pedidos fictícios.
+Ficam guardados os 50 pedidos mais recentes, no banco. Só o Admin exclui, e apenas em modo de desenvolvimento (no servidor publicado qualquer visitante vira Admin). A lista começa vazia: a API não cria pedidos de exemplo.
 
 ### Destinos
 
