@@ -171,6 +171,19 @@ src/
 - [ ] Validação e tratamento de erros
 - [x] Proteger as rotas de destinos com login
 
+## Hospedagem
+
+### Render
+
+A API roda no Render: https://agencia-turismo-api-utdu.onrender.com/health
+
+O site fica na Vercel: https://agencia-turismo-frontend.vercel.app
+
+- As variáveis de ambiente de produção (veja [Variáveis de Ambiente](#variáveis-de-ambiente)) são configuradas no painel do Render, nunca no código.
+- No Render são usadas `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_DEMO` e `NODE_VERSION` (`22`). Não defina `MODO_DESENVOLVIMENTO`.
+- Build: `npm install --include=dev && npm run build`. Início: `npm run start`.
+- No plano gratuito o servidor dorme quando fica sem uso, então o primeiro acesso pode demorar um pouco.
+
 ## Licença
 
 [MIT](LICENSE)
