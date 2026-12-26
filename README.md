@@ -49,8 +49,8 @@ Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada 
       npm i --save-dev @types/jsonwebtoken
       npm i cors
       npm i --save-dev @types/cors
-      npm i pg
-      npm i --save-dev @types/pg
+      npm i @prisma/client@7 @prisma/adapter-pg@7
+      npm i --save-dev prisma@7
 
 ## Variáveis de Ambiente
 
@@ -69,7 +69,7 @@ No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os v
 
 - [Node.js](https://nodejs.org/pt-br) 22 ou superior
 - [Express](https://expressjs.com/pt-br/)
-- [PostgreSQL](https://www.postgresql.org/) no [Neon](https://neon.com/), com [node-postgres](https://node-postgres.com/)
+- [PostgreSQL](https://www.postgresql.org/) no [Neon](https://neon.com/), acessado com o [Prisma](https://www.prisma.io/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [dotenv](https://github.com/motdotla/dotenv)
 - [tsx](https://tsx.is/)
@@ -93,6 +93,8 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | `npm run build` | Compila o TypeScript para `dist/` |
 | `npm start` | Executa a versão compilada |
 | `npm run typecheck` | Verifica os tipos sem compilar |
+| `npm run db:generate` | Gera o Prisma Client a partir de `prisma/schema.prisma` |
+| `npm run db:studio` | Abre o Prisma Studio para ver os dados do banco |
 
 ## Rotas
 

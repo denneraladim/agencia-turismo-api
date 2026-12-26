@@ -1,9 +1,9 @@
-import { pool } from './conexao';
+import { prisma } from './conexao';
 import { semearPedidos } from './pedidos';
 import { semearUsuarios } from './usuarios';
 
-const TABELAS = `
-  CREATE TABLE IF NOT EXISTS usuarios (
+const TABELAS = [
+  `CREATE TABLE IF NOT EXISTS usuarios (
     id SERIAL PRIMARY KEY,
     nome TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
@@ -14,27 +14,29 @@ const TABELAS = `
     redefinicao_expira TIMESTAMPTZ,
     demo BOOLEAN NOT NULL DEFAULT FALSE,
     visitante BOOLEAN NOT NULL DEFAULT FALSE
-  );
-  CREATE TABLE IF NOT EXISTS pedidos (
+  )`,
+  `CREATE TABLE IF NOT EXISTS pedidos (
     id SERIAL PRIMARY KEY,
     nome TEXT NOT NULL,
     telefone TEXT NOT NULL,
     destino TEXT NOT NULL,
     data TIMESTAMPTZ NOT NULL DEFAULT now(),
     atendido BOOLEAN NOT NULL DEFAULT FALSE
-  );
-  CREATE TABLE IF NOT EXISTS destinos (
+  )`,
+  `CREATE TABLE IF NOT EXISTS destinos (
     id SERIAL PRIMARY KEY,
     nome TEXT NOT NULL,
     pais TEXT NOT NULL,
     descricao TEXT,
     ativo BOOLEAN NOT NULL DEFAULT TRUE
-  );
-`;
+  )`,
+];
 
 // Cria o que faltar e repõe os dados de demonstração. Pode rodar a cada início.
 export async function prepararBanco() {
-  await pool.query(TABELAS);
+  for (const tabela of TABELAS) {
+    await prisma.$executeRawUnsafe(tabela);
+  }
   await semearUsuarios();
   await semearPedidos();
 }

@@ -1,0 +1,46 @@
+// As tabelas são criadas em src/database/esquema.ts. Ao mudar lá, mude aqui também.
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Usuario {
+  id                 Int       @id @default(autoincrement())
+  nome               String
+  email              String    @unique
+  senha              String
+  role               Int       @db.SmallInt
+  tokenVersion       Int       @default(0) @map("token_version")
+  redefinicaoHash    String?   @map("redefinicao_hash")
+  redefinicaoExpira  DateTime? @map("redefinicao_expira") @db.Timestamptz(6)
+  demo               Boolean   @default(false)
+  visitante          Boolean   @default(false)
+
+  @@map("usuarios")
+}
+
+model Pedido {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  telefone String
+  destino  String
+  data     DateTime @default(now()) @db.Timestamptz(6)
+  atendido Boolean  @default(false)
+
+  @@map("pedidos")
+}
+
+model Destino {
+  id        Int     @id @default(autoincrement())
+  nome      String
+  pais      String
+  descricao String?
+  ativo     Boolean @default(true)
+
+  @@map("destinos")
+}

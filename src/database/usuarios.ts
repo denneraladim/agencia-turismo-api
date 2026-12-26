@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { Role } from '../config/roles';
-import { consultar } from './conexao';
+import { prisma } from './conexao';
 
 export interface Usuario {
   id: number;
@@ -19,79 +19,88 @@ export interface Usuario {
 type NovoUsuario = Pick<Usuario, 'nome' | 'email' | 'senha' | 'role'> &
   Partial<Pick<Usuario, 'demo' | 'visitante'>>;
 
-const COLUNAS = 'id, nome, email, senha, role, token_version AS "tokenVersion", demo, visitante';
+// Os campos da redefinição de senha nunca saem do banco.
+const CAMPOS = {
+  id: true,
+  nome: true,
+  email: true,
+  senha: true,
+  role: true,
+  tokenVersion: true,
+  demo: true,
+  visitante: true,
+} as const;
 const LIMITE_VISITANTES = 20;
 
-export const listarUsuarios = () => consultar<Usuario>(`SELECT ${COLUNAS} FROM usuarios ORDER BY id`);
+// No banco o role é um número qualquer; a tabela só aceita 1 ou 2.
+const comoUsuario = <T extends { role: number }>(registro: T) => ({ ...registro, role: registro.role as Role });
+const talvez = <T extends { role: number }>(registro: T | null | undefined) =>
+  registro ? comoUsuario(registro) : undefined;
 
-export async function buscarPorId(id: number) {
-  const [usuario] = await consultar<Usuario>(`SELECT ${COLUNAS} FROM usuarios WHERE id = $1`, [id]);
-  return usuario;
-}
+export const listarUsuarios = async () =>
+  (await prisma.usuario.findMany({ select: CAMPOS, orderBy: { id: 'asc' } })).map(comoUsuario);
 
-export async function buscarPorEmail(email: string) {
-  const [usuario] = await consultar<Usuario>(`SELECT ${COLUNAS} FROM usuarios WHERE email = $1`, [email]);
-  return usuario;
-}
+export const buscarPorId = async (id: number) =>
+  talvez(await prisma.usuario.findUnique({ where: { id }, select: CAMPOS }));
 
-export async function buscarDemo() {
-  const [usuario] = await consultar<Usuario>(`SELECT ${COLUNAS} FROM usuarios WHERE demo LIMIT 1`);
-  return usuario;
-}
+export const buscarPorEmail = async (email: string) =>
+  talvez(await prisma.usuario.findUnique({ where: { email }, select: CAMPOS }));
+
+export const buscarDemo = async () =>
+  talvez(await prisma.usuario.findFirst({ where: { demo: true }, select: CAMPOS }));
 
 // Devolve undefined quando o e-mail já está em uso.
 export async function inserirUsuario(dados: NovoUsuario) {
-  const [usuario] = await consultar<Usuario>(
-    `INSERT INTO usuarios (nome, email, senha, role, demo, visitante)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (email) DO NOTHING
-     RETURNING ${COLUNAS}`,
-    [dados.nome, dados.email, dados.senha, dados.role, dados.demo ?? false, dados.visitante ?? false],
-  );
+  const [usuario] = await prisma.usuario.createManyAndReturn({
+    data: [dados],
+    skipDuplicates: true,
+    select: CAMPOS,
+  });
 
   // Guarda só as contas de visitantes mais recentes, para o banco não crescer sem parar.
   if (usuario?.visitante) {
-    await consultar(
-      `DELETE FROM usuarios WHERE visitante AND id NOT IN
-         (SELECT id FROM usuarios WHERE visitante ORDER BY id DESC LIMIT $1)`,
-      [LIMITE_VISITANTES],
-    );
+    const [excedente] = await prisma.usuario.findMany({
+      where: { visitante: true },
+      orderBy: { id: 'desc' },
+      skip: LIMITE_VISITANTES,
+      take: 1,
+      select: { id: true },
+    });
+    if (excedente) {
+      await prisma.usuario.deleteMany({ where: { visitante: true, id: { lte: excedente.id } } });
+    }
   }
-  return usuario;
+  return talvez(usuario);
 }
 
 export async function alterarUsuario({ id, nome, email, role }: Pick<Usuario, 'id' | 'nome' | 'email' | 'role'>) {
-  const [usuario] = await consultar<Usuario>(
-    `UPDATE usuarios SET nome = $2, email = $3, role = $4 WHERE id = $1 RETURNING ${COLUNAS}`,
-    [id, nome, email, role],
-  );
-  return usuario;
+  const [usuario] = await prisma.usuario.updateManyAndReturn({
+    where: { id },
+    data: { nome, email, role },
+    select: CAMPOS,
+  });
+  return talvez(usuario);
 }
 
 // Trocar a senha muda a versão do token, o que derruba as sessões antigas.
 export const trocarSenha = (id: number, hash: string) =>
-  consultar(
-    `UPDATE usuarios SET senha = $2, token_version = token_version + 1,
-       redefinicao_hash = NULL, redefinicao_expira = NULL WHERE id = $1`,
-    [id, hash],
-  );
+  prisma.usuario.updateMany({
+    where: { id },
+    data: { senha: hash, tokenVersion: { increment: 1 }, redefinicaoHash: null, redefinicaoExpira: null },
+  });
 
 export const guardarRedefinicao = (id: number, hash: string, expira: Date) =>
-  consultar('UPDATE usuarios SET redefinicao_hash = $2, redefinicao_expira = $3 WHERE id = $1', [
-    id,
-    hash,
-    expira,
-  ]);
+  prisma.usuario.updateMany({ where: { id }, data: { redefinicaoHash: hash, redefinicaoExpira: expira } });
 
-export async function buscarPorRedefinicao(hash: string) {
-  const [usuario] = await consultar<Usuario>(
-    `SELECT ${COLUNAS} FROM usuarios WHERE redefinicao_hash = $1 AND redefinicao_expira > now()`,
-    [hash],
+export const buscarPorRedefinicao = async (hash: string) =>
+  talvez(
+    await prisma.usuario.findFirst({
+      where: { redefinicaoHash: hash, redefinicaoExpira: { gt: new Date() } },
+      select: CAMPOS,
+    }),
   );
-  return usuario;
-}
 
-export const excluirUsuario = (id: number) => consultar('DELETE FROM usuarios WHERE id = $1', [id]);
+export const excluirUsuario = (id: number) => prisma.usuario.deleteMany({ where: { id } });
 
 // A conta de demonstração nunca muda. As contas de visitantes também não, no
 // servidor publicado, para um visitante não mexer na conta de outro.
@@ -105,7 +114,7 @@ export async function semearUsuarios() {
 
   // Sem a demonstração, a conta dela não pode continuar no banco.
   if (!demonstracao) {
-    await consultar('DELETE FROM usuarios WHERE demo');
+    await prisma.usuario.deleteMany({ where: { demo: true } });
     return;
   }
 

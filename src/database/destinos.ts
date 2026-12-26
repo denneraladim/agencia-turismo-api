@@ -1,4 +1,5 @@
-import { consultar } from './conexao';
+import type { Destino as Registro } from '../generated/prisma/client';
+import { prisma } from './conexao';
 
 export interface Destino {
   id: number;
@@ -11,37 +12,31 @@ export interface Destino {
 export type DestinoFormData = Omit<Destino, 'id'>;
 
 // descricao vazia no banco é NULL: fica de fora da resposta.
-const semNulo = ({ descricao, ...destino }: Destino): Destino =>
+const semNulo = ({ descricao, ...destino }: Registro): Destino =>
   descricao == null ? destino : { ...destino, descricao };
 
 export const listarDestinos = async () =>
-  (await consultar<Destino>('SELECT * FROM destinos ORDER BY id')).map(semNulo);
+  (await prisma.destino.findMany({ orderBy: { id: 'asc' } })).map(semNulo);
 
 export async function buscarDestino(id: number) {
-  const [destino] = await consultar<Destino>('SELECT * FROM destinos WHERE id = $1', [id]);
-  return destino && semNulo(destino);
+  const destino = await prisma.destino.findUnique({ where: { id } });
+  return destino ? semNulo(destino) : undefined;
 }
 
-export async function inserirDestino({ nome, pais, descricao, ativo }: DestinoFormData) {
-  const [destino] = await consultar<Destino>(
-    'INSERT INTO destinos (nome, pais, descricao, ativo) VALUES ($1, $2, $3, $4) RETURNING *',
-    [nome, pais, descricao ?? null, ativo],
-  );
-  return semNulo(destino!);
-}
+export const inserirDestino = async (data: DestinoFormData) => semNulo(await prisma.destino.create({ data }));
 
-// Campo não informado mantém o valor atual.
+// Campo não informado (undefined) mantém o valor atual.
 export async function alterarDestino(id: number, { nome, pais, descricao, ativo }: Partial<DestinoFormData>) {
-  const [destino] = await consultar<Destino>(
-    `UPDATE destinos SET nome = COALESCE($2, nome), pais = COALESCE($3, pais),
-       descricao = COALESCE($4, descricao), ativo = COALESCE($5, ativo)
-     WHERE id = $1 RETURNING *`,
-    [id, nome ?? null, pais ?? null, descricao ?? null, ativo ?? null],
-  );
-  return destino && semNulo(destino);
+  const [destino] = await prisma.destino.updateManyAndReturn({
+    where: { id },
+    data: { nome, pais, descricao, ativo },
+  });
+  // sem nenhum campo, o banco não devolve linha: busca o registro como está
+  if (!destino) return buscarDestino(id);
+  return semNulo(destino);
 }
 
 export async function excluirDestino(id: number) {
-  const excluidos = await consultar('DELETE FROM destinos WHERE id = $1 RETURNING id', [id]);
-  return excluidos.length > 0;
+  const { count } = await prisma.destino.deleteMany({ where: { id } });
+  return count > 0;
 }
