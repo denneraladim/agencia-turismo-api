@@ -8,6 +8,12 @@ import { setupSwagger } from './config/swagger';
 
 const app = express();
 
+// No servidor, a API fica atrás de um proxy: sem isto, o limite de tentativas
+// seria o mesmo para todos os visitantes. O 1 confia só no último salto.
+if (process.env.MODO_DESENVOLVIMENTO !== 'true') {
+  app.set('trust proxy', 1);
+}
+
 app.use(corsConfigurado);
 app.use(express.json());
 
