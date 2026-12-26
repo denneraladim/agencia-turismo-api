@@ -12,7 +12,7 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 ### Ferramentas
 
-- [Node.js](https://nodejs.org/pt-br) 22 ou superior
+- [Node.js](https://nodejs.org/pt-br) 22.12 ou superior
 - [Express](https://expressjs.com/pt-br/)
 - [PostgreSQL](https://www.postgresql.org/)
 - [Neon](https://neon.com/docs) (hospedagem do PostgreSQL)
@@ -28,7 +28,7 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 ## Como rodar este projeto
 
-É preciso ter o [Node.js](https://nodejs.org/pt-br) 22 ou superior.
+É preciso ter o [Node.js](https://nodejs.org/pt-br) 22.12 ou superior.
 
 ```bash
 git clone https://github.com/denneraladim/agencia-turismo-api.git
