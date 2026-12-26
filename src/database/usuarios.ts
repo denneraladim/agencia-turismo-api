@@ -13,6 +13,8 @@ export interface Usuario {
   redefinicao?: { hash: string; expira: number };
   // conta do botão "Entrar como Admin (demonstração)": ninguém altera
   demo?: boolean;
+  // criada por um visitante em /cadastro
+  visitante?: boolean;
 }
 
 // Dados em memória até o banco de dados ser conectado.
@@ -25,17 +27,19 @@ export function inserirUsuario(dados: Omit<Usuario, 'id' | 'tokenVersion'>): Usu
   return usuario;
 }
 
-// No servidor publicado, a conta de demonstração só visualiza os usuários.
-export const somenteLeitura = (usuario?: Usuario) =>
-  usuario?.demo === true && process.env.MODO_DESENVOLVIMENTO !== 'true';
+// A conta de demonstração nunca muda. As contas de visitantes também não, no
+// servidor publicado, para um visitante não mexer na conta de outro.
+export const protegido = (usuario: Usuario) =>
+  usuario.demo === true || (usuario.visitante === true && process.env.MODO_DESENVOLVIMENTO !== 'true');
 
 // Sem banco, os usuários iniciais são recriados a cada início do servidor.
 const { ADMIN_SENHA, MODO_DESENVOLVIMENTO } = process.env;
 const demonstracao = MODO_DESENVOLVIMENTO === 'true';
 
-// Os mesmos usuários de demonstração do frontend, só em desenvolvimento.
-if (demonstracao && ADMIN_SENHA) {
-  const senha = bcrypt.hashSync(ADMIN_SENHA, 10);
+// Usuários fictícios de exemplo. Em desenvolvimento entram com ADMIN_SENHA;
+// no servidor publicado, ninguém conhece a senha.
+if (demonstracao ? ADMIN_SENHA : process.env.ADMIN_DEMO === 'true') {
+  const senha = bcrypt.hashSync((demonstracao && ADMIN_SENHA) || randomUUID(), 10);
   inserirUsuario({ nome: 'Ana Souza', email: 'ana.souza@agencia.exemplo', senha, role: Role.Atendente });
   inserirUsuario({ nome: 'Bruno Lima', email: 'bruno.lima@agencia.exemplo', senha, role: Role.Atendente });
 }

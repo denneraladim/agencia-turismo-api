@@ -3,7 +3,7 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { Role } from '../config/roles';
-import { inserirUsuario, somenteLeitura, usuarios, type Usuario } from '../database/usuarios';
+import { inserirUsuario, protegido, usuarios, type Usuario } from '../database/usuarios';
 
 // Nunca devolve o hash da senha.
 const publico = ({ id, nome, email, role }: Usuario) => ({ id, nome, email, role });
@@ -20,7 +20,7 @@ const visivelPara = (req: Request) => {
   const ocultar = process.env.MODO_DESENVOLVIMENTO !== 'true' && usuarios.some((u) => u.demo);
 
   return (usuario: Usuario) => {
-    const dados = publico(usuario);
+    const dados = { ...publico(usuario), protegido: protegido(usuario) };
     return ocultar && usuario.id !== req.user?.sub ? { ...dados, email: mascarar(dados.email) } : dados;
   };
 };
@@ -41,7 +41,7 @@ export class UsuarioController {
   public cadastrar = (req: Request, res: Response): Promise<Response> => {
     const { nome, email, senha } = req.body ?? {};
     req.body = { nome, email, senha, role: Role.Atendente };
-    return this.criar(req, res);
+    return this.criar(req, res, true);
   };
 
   public async listar(req: Request, res: Response): Promise<Response> {
@@ -53,10 +53,10 @@ export class UsuarioController {
     if (!usuario) {
       return res.status(401).json({ message: 'Usuário não encontrado' });
     }
-    return res.json({ ...publico(usuario), somenteLeitura: somenteLeitura(usuario) });
+    return res.json(publico(usuario));
   }
 
-  public async criar(req: Request, res: Response): Promise<Response> {
+  public async criar(req: Request, res: Response, visitante?: unknown): Promise<Response> {
     const { nome, email, senha, role = Role.Atendente } = req.body ?? {};
 
     if (!nomeValido(nome) || !emailValido(email)) {
@@ -75,7 +75,13 @@ export class UsuarioController {
       return res.status(400).json({ error: 'Este e-mail já está em uso.' });
     }
 
-    const usuario = inserirUsuario({ nome: nome.trim(), email: emailFinal, senha: hash, role });
+    const usuario = inserirUsuario({
+      nome: nome.trim(),
+      email: emailFinal,
+      senha: hash,
+      role,
+      visitante: visitante === true, // pelo Express, o 3º argumento é o next
+    });
     return res.status(201).json(visivelPara(req)(usuario));
   }
 
@@ -100,7 +106,7 @@ export class UsuarioController {
     if (!usuario) {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
     }
-    if (usuario.demo) {
+    if (protegido(usuario)) {
       return res.status(403).json({ error: 'Este usuário é protegido e não pode ser alterado.' });
     }
     if (id === req.user?.sub && role !== undefined && role !== Role.Admin) {
@@ -159,7 +165,7 @@ export class UsuarioController {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
     }
 
-    if (usuarios[indice]?.demo) {
+    if (protegido(usuarios[indice]!)) {
       return res.status(403).json({ error: 'Este usuário é protegido e não pode ser excluído.' });
     }
 

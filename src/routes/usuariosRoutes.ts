@@ -1,12 +1,11 @@
 
 
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { UsuarioController } from '../controllers/usuariosController';
 import { authenticate } from '../middlewares/authenticate';
 import { authorize } from '../middlewares/authorize';
 import { Role } from '../config/roles';
-import { somenteLeitura, usuarios } from '../database/usuarios';
 
 const router = Router();
 const usuarioController = new UsuarioController();
@@ -26,14 +25,6 @@ const limiteCadastro = rateLimit({
   legacyHeaders: false,
   message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
 });
-
-// Impede que a conta de demonstração crie, altere ou exclua usuários.
-const podeAlterar = (req: Request, res: Response, next: NextFunction) => {
-  if (somenteLeitura(usuarios.find((u) => u.id === req.user?.sub))) {
-    return res.status(403).json({ error: 'A conta de demonstração só pode visualizar os usuários.' });
-  }
-  next();
-};
 
 /**
  * @swagger
@@ -135,7 +126,7 @@ router.get('/usuarios/me', authenticate, usuarioController.me);
  *       403:
  *         description: Sem permissão
  */
-router.post('/usuarios', authenticate, authorize(Role.Admin), podeAlterar, usuarioController.criar);
+router.post('/usuarios', authenticate, authorize(Role.Admin), usuarioController.criar);
 
 /**
  * @swagger
@@ -208,7 +199,7 @@ router.put('/usuarios/senha', authenticate, limiteSenha, usuarioController.atual
  *       404:
  *         description: Usuário não encontrado
  */
-router.put('/usuarios/:id', authenticate, authorize(Role.Admin), podeAlterar, usuarioController.atualizar);
+router.put('/usuarios/:id', authenticate, authorize(Role.Admin), usuarioController.atualizar);
 
 /**
  * @swagger
@@ -235,6 +226,6 @@ router.put('/usuarios/:id', authenticate, authorize(Role.Admin), podeAlterar, us
  *       404:
  *         description: Usuário não encontrado
  */
-router.delete('/usuarios/:id', authenticate, authorize(Role.Admin), podeAlterar, usuarioController.deletar);
+router.delete('/usuarios/:id', authenticate, authorize(Role.Admin), usuarioController.deletar);
 
 export default router;

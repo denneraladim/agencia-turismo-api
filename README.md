@@ -51,9 +51,9 @@ Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada 
 
 No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores.
 
-- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração e os usuários Ana e Bruno, e mostra os e-mails completos. Nunca defina no servidor.
+- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nunca defina no servidor.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
-- `ADMIN_SENHA`: senha inicial de Ana e Bruno, criados só em modo de desenvolvimento.
+- `ADMIN_SENHA`: senha inicial de Ana e Bruno em modo de desenvolvimento. No servidor publicado não é usada.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
 - `FRONTEND_URL`: endereço do site. A API só aceita pedidos vindos dele. No Render, use `https://agencia-turismo-frontend.vercel.app`; no computador, não precisa definir.
 
@@ -119,7 +119,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 
 Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas a cada 15 minutos.
 
-A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha.
+A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha. No servidor publicado, as contas criadas em `/cadastro` também não podem ser alteradas nem excluídas por ninguém.
 
 ### Acesso de demonstração (proposital)
 
@@ -128,16 +128,16 @@ Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" 
 - O acesso vem desligado e só é ligado por `ADMIN_DEMO=true` (ou em modo de desenvolvimento).
 - Não há senha no código do site: a API entrega o token de uma conta separada.
 - A conta de demonstração não pode ser excluída nem alterada.
-- No servidor publicado, ela só visualiza os usuários: criar, editar e excluir são bloqueados. Em modo de desenvolvimento é tudo liberado.
+- No servidor publicado, as contas criadas por visitantes em `/cadastro` são protegidas: um visitante não mexe na conta de outro.
 - No servidor publicado, os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`). Em modo de desenvolvimento aparecem completos.
 
 No servidor publicado, o único Admin é o de demonstração, que só existe com `ADMIN_DEMO=true`. O `/cadastro` cria apenas Atendentes e, sem essa variável, a API começa sem nenhum usuário.
 
-Os dados ficam na memória e somem quando o servidor reinicia.
+O visitante ainda pode criar, editar e excluir as demais contas: os usuários de exemplo e os criados pelo próprio Admin. Os dados ficam na memória e somem quando o servidor reinicia.
 
 #### Usuários de demonstração
 
-Com `ADMIN_DEMO` ou em modo de desenvolvimento, existe o **Visitante Demo** (Admin), que entra só pelo botão de demonstração. Em modo de desenvolvimento, com `ADMIN_SENHA` definida, são criados também:
+Com `ADMIN_DEMO` ou em modo de desenvolvimento, existe o **Visitante Demo** (Admin), que entra só pelo botão de demonstração. Também são criados os usuários de exemplo abaixo. Em modo de desenvolvimento eles precisam de `ADMIN_SENHA` definida, que passa a ser a senha deles; no servidor publicado, ninguém conhece a senha:
 
 | Nome | E-mail | Perfil |
 |---|---|---|

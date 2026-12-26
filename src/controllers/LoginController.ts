@@ -3,7 +3,7 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { somenteLeitura, usuarios, type Usuario } from '../database/usuarios';
+import { usuarios, type Usuario } from '../database/usuarios';
 
 const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
   const token = jwt.sign({ sub: String(usuario.id), ver: usuario.tokenVersion }, secret, {
@@ -13,7 +13,7 @@ const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
 
   return res.status(200).json({
     token,
-    user: { id: usuario.id, nome: usuario.nome, email: usuario.email, role: usuario.role, somenteLeitura: somenteLeitura(usuario) },
+    user: { id: usuario.id, nome: usuario.nome, email: usuario.email, role: usuario.role },
   });
 };
 
