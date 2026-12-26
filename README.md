@@ -6,7 +6,7 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 🔗 Site que usa esta API: https://agencia-turismo-frontend.vercel.app/
 
-> Projeto de portfólio: login, cadastro, usuários e CRUD de destinos, com os dados na memória (ainda sem banco de dados).
+> Projeto de portfólio: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados na memória (ainda sem banco de dados).
 
 ## Como rodar este projeto
 
@@ -108,6 +108,9 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | POST | `/destinos` | Cria um destino |
 | PUT | `/destinos/:id` | Atualiza um destino |
 | DELETE | `/destinos/:id` | Apaga um destino |
+| POST | `/pedidos` | Envia um pedido de orçamento, sem login (até 5 a cada 15 minutos) |
+| GET | `/pedidos` | Lista os pedidos recebidos (Admin e Atendente) |
+| PUT | `/pedidos/:id/atendido` | Marca um pedido como atendido (Admin e Atendente) |
 
 ### Login e usuários
 
@@ -140,7 +143,7 @@ Com `ADMIN_DEMO` ou em modo de desenvolvimento, existe o **Visitante Demo** (Adm
 | Ana Souza | `ana.souza@agencia.exemplo` | Atendente |
 | Bruno Lima | `bruno.lima@agencia.exemplo` | Atendente |
 
-O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login e os usuários.
+O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login, os usuários e os pedidos.
 
 > Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados.
 
@@ -153,6 +156,12 @@ Funciona só no computador, com `MODO_DESENVOLVIMENTO=true`. Como o projeto não
 3. Cole na barra de endereços do navegador e crie a nova senha.
 
 O link vale por 30 minutos e só pode ser usado uma vez. Ele aponta para `http://localhost:5174`, ou para o primeiro endereço de `FRONTEND_URL`, se ela estiver definida. Em um site real, o link iria por e-mail.
+
+### Pedidos de orçamento
+
+Qualquer visitante envia `nome`, `telefone` e `destino`. A lista exige login. No servidor publicado, mostra só os 4 últimos dígitos do telefone; em modo de desenvolvimento, o número completo. Como qualquer pessoa pode entrar como Admin de demonstração, o nome enviado por um visitante fica visível para outros: use dados inventados.
+
+Ficam guardados os 50 pedidos mais recentes, na memória. Não há rota para excluir. Com `ADMIN_DEMO` ou em modo de desenvolvimento, a lista começa com dois pedidos fictícios.
 
 ### Destinos
 
@@ -170,7 +179,7 @@ Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e 
 src/
 ├── config/        # configurações da aplicação
 ├── controllers/   # recebem as requisições e devolvem as respostas
-├── database/      # usuários guardados na memória
+├── database/      # usuários e pedidos guardados na memória
 ├── middlewares/   # funções executadas entre a requisição e a resposta
 ├── routes/        # definição das rotas
 ├── types/         # tipos do TypeScript

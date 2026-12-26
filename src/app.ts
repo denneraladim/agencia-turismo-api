@@ -4,6 +4,7 @@ import LoginRoutes from './routes/LoginRoutes';
 import usuariosRoutes from './routes/usuariosRoutes';
 import destinosRoutes from './routes/destinosRoutes';
 import senhaRoutes from './routes/senhaRoutes';
+import pedidosRoutes from './routes/pedidosRoutes';
 import { setupSwagger } from './config/swagger';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use(LoginRoutes);
 app.use(usuariosRoutes);
 app.use(destinosRoutes);
 app.use(senhaRoutes);
+app.use(pedidosRoutes);
 
 if (process.env.MODO_DESENVOLVIMENTO === 'true') {
   setupSwagger(app);
