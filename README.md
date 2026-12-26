@@ -86,6 +86,8 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | POST | `/login` | Faz login e devolve o token |
 | POST | `/login/demo` | Entra na conta de demonstração (Admin), se `ADMIN_DEMO` estiver ligado |
 | POST | `/cadastro` | Cadastro aberto, sempre como Atendente (até 5 tentativas a cada 15 minutos) |
+| POST | `/senha/esqueci` | Gera o link de redefinição no terminal (só em desenvolvimento) |
+| POST | `/senha/redefinir` | Define a nova senha com o código do link |
 | GET | `/usuarios/me` | Mostra o usuário logado |
 | PUT | `/usuarios/senha` | Troca a própria senha |
 | GET | `/usuarios` | Lista os usuários (só Admin) |
@@ -114,9 +116,13 @@ Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" 
 - O acesso vem desligado e só é ligado por `ADMIN_DEMO=true` (ou em modo de desenvolvimento).
 - Não há senha no código do site: a API entrega o token de uma conta separada.
 - A conta de demonstração não pode ser excluída nem alterada.
-- Os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`).
+- No servidor publicado, os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`). Em modo de desenvolvimento aparecem completos.
 
 O visitante ainda pode criar, editar e excluir as outras contas. Os dados ficam na memória e somem quando o servidor reinicia.
+
+### Esqueci a senha
+
+Com `MODO_DESENVOLVIMENTO=true`, o pedido escreve no terminal um link de redefinição, de uso único e válido por 30 minutos. Não há envio de e-mail: em um site real, o link iria por e-mail. O endereço do site no link é `http://localhost:5174`; para outro, defina `URL_FRONTEND`.
 
 #### Usuários de demonstração
 

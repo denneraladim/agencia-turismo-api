@@ -15,9 +15,9 @@ const mascarar = (email: string) => {
 };
 
 // Com a demonstração ligada, qualquer visitante vira Admin, então os e-mails
-// dos outros usuários aparecem escondidos.
+// dos outros usuários aparecem escondidos. Em desenvolvimento aparecem completos.
 const visivelPara = (req: Request) => {
-  const ocultar = usuarios.some((u) => u.demo);
+  const ocultar = process.env.MODO_DESENVOLVIMENTO !== 'true' && usuarios.some((u) => u.demo);
 
   return (usuario: Usuario) => {
     const dados = publico(usuario);

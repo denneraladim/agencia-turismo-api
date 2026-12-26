@@ -9,6 +9,8 @@ export interface Usuario {
   senha: string; // hash, nunca a senha em texto
   role: Role;
   tokenVersion: number;
+  // pedido de "esqueci a senha": guarda só o hash do código, nunca o código
+  redefinicao?: { hash: string; expira: number };
   // conta do botão "Entrar como Admin (demonstração)": ninguém altera
   demo?: boolean;
 }
