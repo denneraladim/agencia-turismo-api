@@ -32,6 +32,21 @@ Depois inicie a aplicação:
 npm run dev
 ```
 
+## Bibliotecas
+
+Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada uma:
+
+      npm i express
+      npm i dotenv
+      npm i --save-dev typescript tsx @types/node@22
+      npm i --save-dev @types/express
+      npm i swagger-ui-express swagger-jsdoc
+      npm i --save-dev @types/swagger-ui-express @types/swagger-jsdoc
+      npm i bcryptjs jsonwebtoken express-rate-limit
+      npm i --save-dev @types/jsonwebtoken
+      npm i cors
+      npm i --save-dev @types/cors
+
 ## Variáveis de Ambiente
 
 No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores.
