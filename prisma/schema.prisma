@@ -1,4 +1,7 @@
+
+
 // As tabelas são criadas em src/database/esquema.ts. Ao mudar lá, mude aqui também.
+
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"

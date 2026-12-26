@@ -6,7 +6,7 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 🔗 Site que usa esta API: https://agencia-turismo-frontend.vercel.app/
 
-> Projeto de portfólio: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados em um banco PostgreSQL ([Neon](https://neon.com/)).
+> Projeto com dados ficticios: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados em um banco PostgreSQL ([Neon](https://neon.com/)).
 
 ## Como rodar este projeto
 
@@ -18,14 +18,7 @@ cd agencia-turismo-api
 npm install
 ```
 
-Crie o arquivo `.env` na raiz do projeto:
-
-```env
-MODO_DESENVOLVIMENTO=true
-JWT_SECRET=troque-por-um-texto-longo-e-aleatorio
-ADMIN_SENHA=escolha-uma-senha
-DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
-```
+Crie o arquivo `.env` na raiz do projeto
 
 O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto. As tabelas são criadas sozinhas quando a API inicia.
 
