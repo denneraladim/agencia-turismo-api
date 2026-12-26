@@ -45,8 +45,7 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno, criados só em modo de desenvolvimento.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
 - `CORS_ORIGEM`: endereço do site que pode chamar a API (mais de um: separe por vírgula). Em modo de desenvolvimento, sem essa variável, é liberado `http://localhost:5174`, o endereço do frontend local.
-
-Com `MODO_DESENVOLVIMENTO=true`, a API também cria os usuários de demonstração do frontend (Ana Souza e Bruno Lima, atendentes), com a mesma senha do Admin.
+- `URL_FRONTEND`: endereço do site usado no link de redefinição de senha. Sem ela, é `http://localhost:5174`.
 
 ## Documentação
 
@@ -118,11 +117,9 @@ Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" 
 - A conta de demonstração não pode ser excluída nem alterada.
 - No servidor publicado, os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`). Em modo de desenvolvimento aparecem completos.
 
+No servidor publicado, o único Admin é o de demonstração, que só existe com `ADMIN_DEMO=true`. O `/cadastro` cria apenas Atendentes e, sem essa variável, a API começa sem nenhum usuário.
+
 O visitante ainda pode criar, editar e excluir as outras contas. Os dados ficam na memória e somem quando o servidor reinicia.
-
-### Esqueci a senha
-
-Com `MODO_DESENVOLVIMENTO=true`, o pedido escreve no terminal um link de redefinição, de uso único e válido por 30 minutos. Não há envio de e-mail: em um site real, o link iria por e-mail. O endereço do site no link é `http://localhost:5174`; para outro, defina `URL_FRONTEND`.
 
 #### Usuários de demonstração
 
@@ -138,6 +135,10 @@ O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API
 > Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados.
 
 As rotas de destinos exigem login.
+
+### Esqueci a senha
+
+Com `MODO_DESENVOLVIMENTO=true`, o pedido escreve no terminal um link de redefinição, de uso único e válido por 30 minutos. Não há envio de e-mail: em um site real, o link iria por e-mail. O endereço do site no link é `http://localhost:5174`; para outro, defina `URL_FRONTEND`.
 
 ### Destinos
 
