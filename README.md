@@ -6,7 +6,25 @@ API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeS
 
 🔗 Site que usa esta API: https://agencia-turismo-frontend.vercel.app/
 
-> Projeto com dados ficticios: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados em um banco PostgreSQL ([Neon](https://neon.com/)).
+> Projeto com dados fictícios: login, cadastro, usuários, pedidos de orçamento e CRUD de destinos, com os dados em um banco PostgreSQL (Neon).
+
+## Documentação
+
+### Ferramentas
+
+- [Node.js](https://nodejs.org/pt-br) 22 ou superior
+- [Express](https://expressjs.com/pt-br/)
+- [PostgreSQL](https://www.postgresql.org/)
+- [Neon](https://neon.com/docs) (hospedagem do PostgreSQL)
+- [Prisma](https://www.prisma.io/docs) 7
+- [TypeScript](https://www.typescriptlang.org/)
+- [dotenv](https://github.com/motdotla/dotenv)
+- [tsx](https://tsx.is/)
+- [Swagger](https://swagger.io/)
+- [bcryptjs](https://github.com/dcodeIO/bcrypt.js)
+- [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)
+- [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit)
+- [cors](https://github.com/expressjs/cors)
 
 ## Como rodar este projeto
 
@@ -18,11 +36,13 @@ cd agencia-turismo-api
 npm install
 ```
 
-Crie o arquivo `.env` na raiz do projeto
+### Arquivo `.env`
 
-O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto. As tabelas são criadas sozinhas quando a API inicia.
+Crie o arquivo `.env` na raiz do projeto, como no exemplo em [Variáveis de Ambiente](#variáveis-de-ambiente). Ele guarda as senhas e não vai para o GitHub.
 
-O `npm install` também gera o Prisma Client. Depois inicie a aplicação:
+### Iniciar a aplicação
+
+As tabelas são criadas sozinhas quando a API inicia. O `npm install` também gera o Prisma Client. Depois inicie a aplicação:
 
 ```bash
 npm run dev
@@ -47,7 +67,16 @@ Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada 
 
 ## Variáveis de Ambiente
 
-No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores.
+No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores. Exemplo, com valores inventados:
+
+```env
+MODO_DESENVOLVIMENTO=true
+JWT_SECRET=troque-por-um-texto-longo-e-aleatorio
+ADMIN_SENHA=escolha-uma-senha
+DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
+```
+
+O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto.
 
 - `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nunca defina no servidor.
 - `PORT`: porta da API (padrão `3001`). O Render define a dele sozinho.
@@ -72,23 +101,7 @@ As consultas usam o [Prisma](https://www.prisma.io/) 7, com o adaptador do Postg
 - [prisma.config.ts](prisma.config.ts) lê a `DATABASE_URL`.
 - O client é gerado em `src/generated/`, que não vai para o GitHub. Depois de mudar o schema, rode `npm run db:generate`.
 
-## Documentação
-
-### Ferramentas
-
-- [Node.js](https://nodejs.org/pt-br) 22 ou superior
-- [Express](https://expressjs.com/pt-br/)
-- [PostgreSQL](https://www.postgresql.org/) no [Neon](https://neon.com/), acessado com o [Prisma](https://www.prisma.io/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [dotenv](https://github.com/motdotla/dotenv)
-- [tsx](https://tsx.is/)
-- [Swagger](https://swagger.io/)
-- [bcryptjs](https://github.com/dcodeIO/bcrypt.js)
-- [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)
-- [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit)
-- [cors](https://github.com/expressjs/cors)
-
-### Swagger (API)
+## Swagger (API)
 
 Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMENTO=true` ao `.env` do seu computador, rode `npm run dev` e abra o endereço mostrado no terminal com `/api-docs` no final.
 
