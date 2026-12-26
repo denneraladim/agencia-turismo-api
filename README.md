@@ -128,11 +128,12 @@ Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" 
 - O acesso vem desligado e só é ligado por `ADMIN_DEMO=true` (ou em modo de desenvolvimento).
 - Não há senha no código do site: a API entrega o token de uma conta separada.
 - A conta de demonstração não pode ser excluída nem alterada.
+- No servidor publicado, ela só visualiza os usuários: criar, editar e excluir são bloqueados. Em modo de desenvolvimento é tudo liberado.
 - No servidor publicado, os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`). Em modo de desenvolvimento aparecem completos.
 
 No servidor publicado, o único Admin é o de demonstração, que só existe com `ADMIN_DEMO=true`. O `/cadastro` cria apenas Atendentes e, sem essa variável, a API começa sem nenhum usuário.
 
-O visitante ainda pode criar, editar e excluir as outras contas. Os dados ficam na memória e somem quando o servidor reinicia.
+Os dados ficam na memória e somem quando o servidor reinicia.
 
 #### Usuários de demonstração
 

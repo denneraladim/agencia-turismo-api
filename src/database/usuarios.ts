@@ -25,6 +25,10 @@ export function inserirUsuario(dados: Omit<Usuario, 'id' | 'tokenVersion'>): Usu
   return usuario;
 }
 
+// No servidor publicado, a conta de demonstração só visualiza os usuários.
+export const somenteLeitura = (usuario?: Usuario) =>
+  usuario?.demo === true && process.env.MODO_DESENVOLVIMENTO !== 'true';
+
 // Sem banco, os usuários iniciais são recriados a cada início do servidor.
 const { ADMIN_SENHA, MODO_DESENVOLVIMENTO } = process.env;
 const demonstracao = MODO_DESENVOLVIMENTO === 'true';

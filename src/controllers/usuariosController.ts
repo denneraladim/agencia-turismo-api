@@ -3,7 +3,7 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { Role } from '../config/roles';
-import { inserirUsuario, usuarios, type Usuario } from '../database/usuarios';
+import { inserirUsuario, somenteLeitura, usuarios, type Usuario } from '../database/usuarios';
 
 // Nunca devolve o hash da senha.
 const publico = ({ id, nome, email, role }: Usuario) => ({ id, nome, email, role });
@@ -53,7 +53,7 @@ export class UsuarioController {
     if (!usuario) {
       return res.status(401).json({ message: 'Usuário não encontrado' });
     }
-    return res.json(publico(usuario));
+    return res.json({ ...publico(usuario), somenteLeitura: somenteLeitura(usuario) });
   }
 
   public async criar(req: Request, res: Response): Promise<Response> {
