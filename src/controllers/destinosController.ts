@@ -19,6 +19,21 @@ function validarDestino(d: Partial<DestinoFormData>): string | null {
   if (d.pais !== undefined && !texto(d.pais, 100, true)) return 'País inválido.';
   if (d.descricao !== undefined && !texto(d.descricao, 1000)) return 'Descrição inválida.';
   if (d.ativo !== undefined && typeof d.ativo !== 'boolean') return 'Campo "ativo" inválido.';
+  if (d.cidade !== undefined && !texto(d.cidade, 100, true)) return 'Cidade inválida.';
+  if (d.uf !== undefined && !(typeof d.uf === 'string' && /^[A-Z]{2}$/.test(d.uf))) return 'UF inválida.';
+
+  const inteiro = (v: unknown, min: number, max: number) =>
+    Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+  if (d.preco !== undefined && !inteiro(d.preco, 0, 1000000)) return 'Preço inválido.';
+  if (d.dias !== undefined && !inteiro(d.dias, 1, 60)) return 'Duração inválida.';
+
+  const { passeios } = d;
+  if (
+    passeios !== undefined &&
+    !(Array.isArray(passeios) && passeios.length <= 20 && passeios.every((p) => texto(p, 200, true)))
+  ) {
+    return 'Lista de passeios inválida.';
+  }
   return null;
 }
 
@@ -45,7 +60,8 @@ export class DestinosController {
   public async criar(req: Request, res: Response): Promise<Response> {
     const data: DestinoFormData = req.body ?? {};
 
-    if (!data.nome || !data.pais) {
+    const { nome, cidade, uf, preco, dias } = data;
+    if (!nome || !cidade || !uf || preco === undefined || dias === undefined) {
       return res.status(400).json({ error: 'Campos obrigatórios faltando.' });
     }
 
@@ -55,10 +71,15 @@ export class DestinosController {
     }
 
     const destino = await inserirDestino({
-      nome: data.nome,
-      pais: data.pais,
+      nome,
+      cidade,
+      uf,
+      preco,
+      dias,
+      pais: data.pais ?? 'Brasil',
       descricao: data.descricao,
       ativo: data.ativo ?? true,
+      passeios: data.passeios ?? [],
     });
 
     return res.status(201).json(destino);

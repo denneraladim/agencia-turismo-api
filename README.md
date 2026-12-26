@@ -112,11 +112,11 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | POST | `/usuarios` | Cria um usuário (só Admin) |
 | PUT | `/usuarios/:id` | Atualiza um usuário (só Admin) |
 | DELETE | `/usuarios/:id` | Apaga um usuário (só Admin) |
-| GET | `/destinos` | Lista todos os destinos |
-| GET | `/destinos/:id` | Busca um destino pelo ID |
-| POST | `/destinos` | Cria um destino |
-| PUT | `/destinos/:id` | Atualiza um destino |
-| DELETE | `/destinos/:id` | Apaga um destino |
+| GET | `/destinos` | Lista todos os destinos, sem login |
+| GET | `/destinos/:id` | Busca um destino pelo ID, sem login |
+| POST | `/destinos` | Cria um destino (só em desenvolvimento) |
+| PUT | `/destinos/:id` | Atualiza um destino (só em desenvolvimento) |
+| DELETE | `/destinos/:id` | Apaga um destino (só em desenvolvimento) |
 | POST | `/pedidos` | Envia um pedido de orçamento, sem login (até 5 a cada 15 minutos) |
 | GET | `/pedidos` | Lista os pedidos recebidos (Admin e Atendente) |
 | PUT | `/pedidos/:id/atendido` | Marca um pedido como atendido (Admin e Atendente) |
@@ -153,7 +153,7 @@ Com `ADMIN_DEMO` ou em modo de desenvolvimento, existe o **Visitante Demo** (Adm
 | Ana Souza | `ana.souza@agencia.exemplo` | Atendente |
 | Bruno Lima | `bruno.lima@agencia.exemplo` | Atendente |
 
-O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login, os usuários e os pedidos.
+O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login, os usuários, os pedidos e os destinos.
 
 > Os usuários ficam no banco. Ao iniciar, a API só recria os usuários de demonstração que estiverem faltando.
 >
@@ -177,13 +177,13 @@ Ficam guardados os 50 pedidos mais recentes, no banco. Não há rota para exclui
 
 ### Destinos
 
-As rotas de destinos exigem login, mas não um perfil específico: qualquer usuário logado pode criar, editar e excluir destinos, inclusive quem acabou de se cadastrar.
+A página de destinos do site lê esta tabela, então a leitura é pública. Criar, editar e apagar exige login **e** `MODO_DESENVOLVIMENTO=true`: no servidor publicado os destinos são somente para leitura, porque qualquer visitante consegue um login.
 
-Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e `ativo` (padrão `true`).
+Campos de um destino: `nome`, `cidade`, `uf`, `preco` (inteiro, em reais) e `dias` são obrigatórios. `pais` (padrão `Brasil`), `descricao`, `passeios` (lista de textos) e `ativo` (padrão `true`) são opcionais. Destinos com `ativo: false` não aparecem no site.
 
-      { "nome": "Gramado", "pais": "Brasil" }
+      { "nome": "Gramado", "cidade": "Gramado", "uf": "RS", "preco": 110, "dias": 4 }
 
-> Os destinos ficam no banco.
+Com a tabela vazia, a API cadastra os destinos iniciais de [destinosExemplo.ts](src/database/destinosExemplo.ts) ao iniciar. A foto de cada destino fica no frontend, ligada pelo nome.
 
 ## Estrutura
 
@@ -206,7 +206,8 @@ src/
 - [ ] CRUD de clientes, pacotes e reservas
 - [x] Banco de dados
 - [ ] Validação e tratamento de erros
-- [x] Proteger as rotas de destinos com login
+- [x] Proteger a edição de destinos
+- [x] Site lendo os destinos do banco
 
 ## Hospedagem
 

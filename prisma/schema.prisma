@@ -38,9 +38,14 @@ model Pedido {
 model Destino {
   id        Int     @id @default(autoincrement())
   nome      String
-  pais      String
+  pais      String   @default("Brasil")
   descricao String?
-  ativo     Boolean @default(true)
+  ativo     Boolean  @default(true)
+  cidade    String   @default("")
+  uf        String   @default("")
+  preco     Int      @default(0)
+  dias      Int      @default(1)
+  passeios  String[] @default([])
 
   @@map("destinos")
 }
