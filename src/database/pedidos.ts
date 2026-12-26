@@ -29,6 +29,11 @@ export async function marcarAtendido(id: number) {
   return pedido;
 }
 
+export async function excluirPedido(id: number) {
+  const { count } = await prisma.pedido.deleteMany({ where: { id } });
+  return count > 0;
+}
+
 // Exemplos para a lista não começar vazia na demonstração.
 export async function semearPedidos() {
   if (process.env.ADMIN_DEMO !== 'true' && process.env.MODO_DESENVOLVIMENTO !== 'true') return;

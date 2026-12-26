@@ -29,7 +29,7 @@ DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
 
 O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto. As tabelas são criadas sozinhas quando a API inicia.
 
-Depois inicie a aplicação:
+O `npm install` também gera o Prisma Client. Depois inicie a aplicação:
 
 ```bash
 npm run dev
@@ -57,11 +57,27 @@ Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada 
 No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores.
 
 - `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nunca defina no servidor.
+- `PORT`: porta da API (padrão `3001`). O Render define a dele sozinho.
 - `DATABASE_URL`: endereço de conexão do PostgreSQL. Contém a senha do banco.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno em modo de desenvolvimento. No servidor publicado não é usada.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
 - `FRONTEND_URL`: endereço do site. A API só aceita pedidos vindos dele. No Render, use `https://agencia-turismo-frontend.vercel.app`; no computador, não precisa definir.
+
+## Banco de dados e Prisma
+
+As consultas usam o [Prisma](https://www.prisma.io/) 7, com o adaptador do PostgreSQL. São três tabelas:
+
+| Tabela | O que guarda |
+|---|---|
+| `usuarios` | Contas de acesso, com a senha guardada como hash |
+| `pedidos` | Pedidos de orçamento enviados pelo site |
+| `destinos` | Catálogo mostrado na página de destinos do site |
+
+- [prisma/schema.prisma](prisma/schema.prisma) descreve as tabelas para o Prisma Client.
+- [src/database/esquema.ts](src/database/esquema.ts) cria e atualiza as tabelas quando a API inicia. O projeto não usa as migrações do Prisma: **ao mudar uma tabela, altere os dois arquivos**.
+- [prisma.config.ts](prisma.config.ts) lê a `DATABASE_URL`.
+- O client é gerado em `src/generated/`, que não vai para o GitHub. Depois de mudar o schema, rode `npm run db:generate`.
 
 ## Documentação
 
@@ -120,6 +136,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | POST | `/pedidos` | Envia um pedido de orçamento, sem login (até 5 a cada 15 minutos) |
 | GET | `/pedidos` | Lista os pedidos recebidos (Admin e Atendente) |
 | PUT | `/pedidos/:id/atendido` | Marca um pedido como atendido (Admin e Atendente) |
+| DELETE | `/pedidos/:id` | Exclui um pedido (só Admin e em desenvolvimento) |
 
 ### Login e usuários
 
@@ -173,7 +190,7 @@ O link vale por 30 minutos e só pode ser usado uma vez. Ele aponta para `http:/
 
 Qualquer visitante envia `nome`, `telefone` e `destino`. A lista exige login. No servidor publicado, mostra só os 4 últimos dígitos do telefone; em modo de desenvolvimento, o número completo. Como qualquer pessoa pode entrar como Admin de demonstração, o nome enviado por um visitante fica visível para outros: use dados inventados.
 
-Ficam guardados os 50 pedidos mais recentes, no banco. Não há rota para excluir. Com `ADMIN_DEMO` ou em modo de desenvolvimento, a lista começa com dois pedidos fictícios.
+Ficam guardados os 50 pedidos mais recentes, no banco. Só o Admin exclui, e apenas em modo de desenvolvimento (no servidor publicado qualquer visitante vira Admin). Se todos forem excluídos, os dois exemplos voltam quando a API reiniciar. Com `ADMIN_DEMO` ou em modo de desenvolvimento, a lista começa com dois pedidos fictícios.
 
 ### Destinos
 
@@ -188,10 +205,14 @@ Com a tabela vazia, a API cadastra os destinos iniciais de [destinosExemplo.ts](
 ## Estrutura
 
 ```
+prisma/
+└── schema.prisma  # modelos do Prisma
+prisma.config.ts   # configuração do Prisma
 src/
 ├── config/        # configurações da aplicação
 ├── controllers/   # recebem as requisições e devolvem as respostas
 ├── database/      # conexão, tabelas e consultas ao PostgreSQL
+├── generated/     # Prisma Client, gerado automaticamente (fora do Git)
 ├── middlewares/   # funções executadas entre a requisição e a resposta
 ├── routes/        # definição das rotas
 ├── types/         # tipos do TypeScript
