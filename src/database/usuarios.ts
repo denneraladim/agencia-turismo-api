@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
 import { Role } from '../config/roles';
 
 export interface Usuario {
@@ -8,6 +9,8 @@ export interface Usuario {
   senha: string; // hash, nunca a senha em texto
   role: Role;
   tokenVersion: number;
+  // conta do botão "Entrar como Admin (demonstração)": ninguém altera
+  demo?: boolean;
 }
 
 // Dados em memória até o banco de dados ser conectado.
@@ -21,21 +24,23 @@ export function inserirUsuario(dados: Omit<Usuario, 'id' | 'tokenVersion'>): Usu
 }
 
 // Sem banco, os usuários iniciais são recriados a cada início do servidor.
-const { ADMIN_EMAIL, ADMIN_SENHA, MODO_DESENVOLVIMENTO } = process.env;
+const { ADMIN_SENHA, MODO_DESENVOLVIMENTO } = process.env;
 const demonstracao = MODO_DESENVOLVIMENTO === 'true';
 
-if (ADMIN_EMAIL && ADMIN_SENHA) {
+// Os mesmos usuários de demonstração do frontend, só em desenvolvimento.
+if (demonstracao && ADMIN_SENHA) {
   const senha = bcrypt.hashSync(ADMIN_SENHA, 10);
-  inserirUsuario({
-    nome: demonstracao ? 'Administrador Demo' : 'Administrador',
-    email: ADMIN_EMAIL.trim().toLowerCase(),
-    senha,
-    role: Role.Admin,
-  });
+  inserirUsuario({ nome: 'Ana Souza', email: 'ana.souza@agencia.exemplo', senha, role: Role.Atendente });
+  inserirUsuario({ nome: 'Bruno Lima', email: 'bruno.lima@agencia.exemplo', senha, role: Role.Atendente });
+}
 
-  // Os mesmos usuários de demonstração do frontend, só em desenvolvimento.
-  if (demonstracao) {
-    inserirUsuario({ nome: 'Ana Souza', email: 'ana.souza@agencia.exemplo', senha, role: Role.Atendente });
-    inserirUsuario({ nome: 'Bruno Lima', email: 'bruno.lima@agencia.exemplo', senha, role: Role.Atendente });
-  }
+// Acesso de demonstração: qualquer visitante entra, sem senha. Só existe se for ligado.
+if (process.env.ADMIN_DEMO === 'true' || demonstracao) {
+  inserirUsuario({
+    nome: 'Visitante Demo',
+    email: 'demo@agencia.exemplo',
+    senha: bcrypt.hashSync(randomUUID(), 10), // ninguém conhece: a entrada é por /login/demo
+    role: Role.Admin,
+    demo: true,
+  });
 }

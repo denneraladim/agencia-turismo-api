@@ -42,8 +42,8 @@ Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca pu
 
 - `MODO_DESENVOLVIMENTO`: `true` só no seu computador, liga o Swagger.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
-- `ADMIN_EMAIL`: e-mail do primeiro usuário Admin.
-- `ADMIN_SENHA`: senha do primeiro usuário Admin.
+- `ADMIN_SENHA`: senha inicial de Ana e Bruno, criados só em modo de desenvolvimento.
+- `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
 - `CORS_ORIGEM`: endereço do site que pode chamar a API (mais de um: separe por vírgula). Em modo de desenvolvimento, sem essa variável, é liberado `http://localhost:5174`, o endereço do frontend local.
 
 Com `MODO_DESENVOLVIMENTO=true`, a API também cria os usuários de demonstração do frontend (Ana Souza e Bruno Lima, atendentes), com a mesma senha do Admin.
@@ -84,6 +84,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 |---|---|---|
 | GET | `/health` | `{ "status": "ok" }` |
 | POST | `/login` | Faz login e devolve o token |
+| POST | `/login/demo` | Entra na conta de demonstração (Admin), se `ADMIN_DEMO` estiver ligado |
 | POST | `/cadastro` | Cadastro aberto, sempre como Atendente (até 5 tentativas a cada 15 minutos) |
 | GET | `/usuarios/me` | Mostra o usuário logado |
 | PUT | `/usuarios/senha` | Troca a própria senha |
@@ -99,24 +100,36 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 
 ### Login e usuários
 
-1. Faça `POST /login` com o e-mail e a senha do `.env`.
+1. Faça `POST /login` com o e-mail e a senha de um usuário, ou `POST /login/demo` para entrar como Admin de demonstração.
 2. Envie o token no cabeçalho `Authorization: Bearer <token>`. No Swagger, cole o token no botão **Authorize**.
 
 Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas a cada 15 minutos.
 
+A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha.
+
+### Acesso de demonstração (proposital)
+
+Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" do frontend existe para que qualquer pessoa conheça a área administrativa sem pedir senha. Em um sistema real isso não deve existir. Os cuidados tomados:
+
+- O acesso vem desligado e só é ligado por `ADMIN_DEMO=true` (ou em modo de desenvolvimento).
+- Não há senha no código do site: a API entrega o token de uma conta separada.
+- A conta de demonstração não pode ser excluída nem alterada.
+- Os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`).
+
+O visitante ainda pode criar, editar e excluir as outras contas. Os dados ficam na memória e somem quando o servidor reinicia.
+
 #### Usuários de demonstração
 
-São os mesmos do frontend. Para o Admin ficar igual, use `ADMIN_EMAIL=admin@agencia.exemplo` no `.env`.
+Com `ADMIN_DEMO` ou em modo de desenvolvimento, existe o **Visitante Demo** (Admin), que entra só pelo botão de demonstração. Em modo de desenvolvimento, com `ADMIN_SENHA` definida, são criados também:
 
 | Nome | E-mail | Perfil |
 |---|---|---|
-| Administrador Demo | o `ADMIN_EMAIL` do `.env` | Admin |
 | Ana Souza | `ana.souza@agencia.exemplo` | Atendente |
 | Bruno Lima | `bruno.lima@agencia.exemplo` | Atendente |
 
-Os três começam com a senha definida em `ADMIN_SENHA`. O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login e os usuários.
+O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API para o login e os usuários.
 
-> Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados: o Admin do `.env` e, em modo de desenvolvimento, Ana e Bruno.
+> Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados.
 
 As rotas de destinos exigem login.
 

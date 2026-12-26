@@ -2,7 +2,7 @@
 
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { login } from '../controllers/LoginController';
+import { login, loginDemo } from '../controllers/LoginController';
 
 const router = Router();
 
@@ -47,5 +47,19 @@ const loginLimiter = rateLimit({
  *         description: Muitas tentativas
  */
 router.post('/login', loginLimiter, login);
+
+/**
+ * @swagger
+ * /login/demo:
+ *   post:
+ *     summary: Entra na conta de demonstração, sem senha
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Login realizado com sucesso
+ *       404:
+ *         description: Demonstração desligada
+ */
+router.post('/login/demo', loginDemo);
 
 export default router;

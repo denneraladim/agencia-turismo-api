@@ -8,6 +8,23 @@ import { inserirUsuario, usuarios, type Usuario } from '../database/usuarios';
 // Nunca devolve o hash da senha.
 const publico = ({ id, nome, email, role }: Usuario) => ({ id, nome, email, role });
 
+// ma***@gmail.com
+const mascarar = (email: string) => {
+  const [nome = '', dominio = ''] = email.split('@');
+  return `${nome.slice(0, Math.min(2, nome.length - 1))}***@${dominio}`;
+};
+
+// Com a demonstração ligada, qualquer visitante vira Admin, então os e-mails
+// dos outros usuários aparecem escondidos.
+const visivelPara = (req: Request) => {
+  const ocultar = usuarios.some((u) => u.demo);
+
+  return (usuario: Usuario) => {
+    const dados = publico(usuario);
+    return ocultar && usuario.id !== req.user?.sub ? { ...dados, email: mascarar(dados.email) } : dados;
+  };
+};
+
 const nomeValido = (v: unknown): v is string =>
   typeof v === 'string' && v.trim().length > 0 && v.length <= 255;
 const emailValido = (v: unknown): v is string =>
@@ -27,8 +44,8 @@ export class UsuarioController {
     return this.criar(req, res);
   };
 
-  public async listar(_req: Request, res: Response): Promise<Response> {
-    return res.json(usuarios.map(publico));
+  public async listar(req: Request, res: Response): Promise<Response> {
+    return res.json(usuarios.map(visivelPara(req)));
   }
 
   public async me(req: Request, res: Response): Promise<Response> {
@@ -59,7 +76,7 @@ export class UsuarioController {
     }
 
     const usuario = inserirUsuario({ nome: nome.trim(), email: emailFinal, senha: hash, role });
-    return res.status(201).json(publico(usuario));
+    return res.status(201).json(visivelPara(req)(usuario));
   }
 
   public async atualizar(req: Request, res: Response): Promise<Response> {
@@ -83,11 +100,16 @@ export class UsuarioController {
     if (!usuario) {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
     }
+    if (usuario.demo) {
+      return res.status(403).json({ error: 'Este usuário é protegido e não pode ser alterado.' });
+    }
     if (id === req.user?.sub && role !== undefined && role !== Role.Admin) {
       return res.status(400).json({ error: 'Você não pode remover seu próprio acesso de Admin.' });
     }
 
-    const emailFinal = email?.trim().toLowerCase();
+    // o formulário devolve o e-mail escondido quando ele não foi trocado
+    const informado = email?.trim().toLowerCase();
+    const emailFinal = informado === mascarar(usuario.email) ? undefined : informado;
     if (emailFinal && emailEmUso(emailFinal, id)) {
       return res.status(400).json({ error: 'Este e-mail já está em uso.' });
     }
@@ -96,7 +118,7 @@ export class UsuarioController {
     usuario.email = emailFinal ?? usuario.email;
     usuario.role = role ?? usuario.role;
 
-    return res.json(publico(usuario));
+    return res.json(visivelPara(req)(usuario));
   }
 
   public async atualizarSenha(req: Request, res: Response): Promise<Response> {
@@ -109,6 +131,9 @@ export class UsuarioController {
     const usuario = usuarios.find((u) => u.id === req.user?.sub);
     if (!usuario) {
       return res.status(404).json({ erro: 'Usuário não encontrado.' });
+    }
+    if (usuario.demo) {
+      return res.status(403).json({ erro: 'A conta de demonstração não permite trocar a senha.' });
     }
     if (!(await bcrypt.compare(senhaAtual, usuario.senha))) {
       return res.status(400).json({ erro: 'A senha atual está incorreta.' });
@@ -132,6 +157,10 @@ export class UsuarioController {
     const indice = usuarios.findIndex((u) => u.id === id);
     if (indice === -1) {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
+    }
+
+    if (usuarios[indice]?.demo) {
+      return res.status(403).json({ error: 'Este usuário é protegido e não pode ser excluído.' });
     }
 
     usuarios.splice(indice, 1);
