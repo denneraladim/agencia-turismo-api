@@ -4,47 +4,43 @@
 
 API back-end para gerenciamento de agência de turismo, feita com Node.js, TypeScript e Express.
 
-> Projeto em fase inicial: há a rota de verificação `/health`, login, usuários e o CRUD de destinos, ainda sem banco de dados.
+🔗 Site que usa esta API: https://agencia-turismo-frontend.vercel.app/
 
-## Como rodar este projeto?
+> Projeto de portfólio: login, cadastro, usuários e CRUD de destinos, com os dados na memória (ainda sem banco de dados).
 
-      git clone https://github.com/denneraladim/agencia-turismo-api.git
+## Como rodar este projeto
 
-## Criação do projeto
+É preciso ter o [Node.js](https://nodejs.org/pt-br) 22 ou superior.
 
-      npm init -y
+```bash
+git clone https://github.com/denneraladim/agencia-turismo-api.git
+cd agencia-turismo-api
+npm install
+```
 
-## Bibliotecas
+Crie o arquivo `.env` na raiz do projeto:
 
-      npm i express
-      npm i dotenv
-      npm i --save-dev typescript tsx @types/node@22
-      npm i --save-dev @types/express
-      npm i swagger-ui-express swagger-jsdoc
-      npm i --save-dev @types/swagger-ui-express @types/swagger-jsdoc
-      npm i bcryptjs jsonwebtoken express-rate-limit
-      npm i --save-dev @types/jsonwebtoken
-      npm i cors
-      npm i --save-dev @types/cors
+```env
+MODO_DESENVOLVIMENTO=true
+JWT_SECRET=troque-por-um-texto-longo-e-aleatorio
+ADMIN_SENHA=escolha-uma-senha
+```
 
-## Acesse a pasta do seu projeto no seu terminal
+Depois inicie a aplicação:
 
-      cd agencia-turismo-api
-      npm install
-
-## Inicie a aplicação
-
-      npm run dev
+```bash
+npm run dev
+```
 
 ## Variáveis de Ambiente
 
-Crie um arquivo `.env` na raiz do projeto (ele não vai para o GitHub). Nunca publique os valores.
+No computador, ficam no `.env` (ele não vai para o GitHub). Nunca publique os valores.
 
-- `MODO_DESENVOLVIMENTO`: `true` só no seu computador, liga o Swagger.
+- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração e os usuários Ana e Bruno, e mostra os e-mails completos. Nunca defina no servidor.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno, criados só em modo de desenvolvimento.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
-- `FRONTEND_URL`: endereço do site, liberado para chamar a API e usado no link de redefinição de senha. Para liberar mais de um, separe por vírgula (o link usa o primeiro). Em modo de desenvolvimento, sem essa variável, é `http://localhost:5174`, o endereço do frontend local.
+- `FRONTEND_URL`: endereço do site. A API só aceita pedidos vindos dele. No Render, use `https://agencia-turismo-frontend.vercel.app`; no computador, não precisa definir.
 
 ## Documentação
 
@@ -133,13 +129,19 @@ O [frontend](https://github.com/denneraladim/agencia-turismo-frontend) usa a API
 
 > Os usuários ficam só na memória. Ao reiniciar o servidor, as alterações se perdem e só os usuários iniciais são recriados.
 
-As rotas de destinos exigem login.
-
 ### Esqueci a senha
 
-Com `MODO_DESENVOLVIMENTO=true`, o pedido escreve no terminal um link de redefinição, de uso único e válido por 30 minutos. Não há envio de e-mail: em um site real, o link iria por e-mail. O endereço do site no link é `http://localhost:5174`; para outro, defina `FRONTEND_URL`.
+Funciona só no computador, com `MODO_DESENVOLVIMENTO=true`. Como o projeto não envia e-mail, o link para criar a nova senha aparece no terminal da API:
+
+1. No site, clique em "Esqueceu a senha?" e informe o e-mail.
+2. Copie o link que apareceu no terminal da API.
+3. Cole na barra de endereços do navegador e crie a nova senha.
+
+O link vale por 30 minutos e só pode ser usado uma vez. Ele aponta para `http://localhost:5174`, ou para o primeiro endereço de `FRONTEND_URL`, se ela estiver definida. Em um site real, o link iria por e-mail.
 
 ### Destinos
+
+As rotas de destinos exigem login, mas não um perfil específico: qualquer usuário logado pode criar, editar e excluir destinos, inclusive quem acabou de se cadastrar.
 
 Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e `ativo` (padrão `true`).
 
@@ -153,10 +155,9 @@ Campos de um destino: `nome` e `pais` (obrigatórios), `descricao` (opcional) e 
 src/
 ├── config/        # configurações da aplicação
 ├── controllers/   # recebem as requisições e devolvem as respostas
-├── database/      # conexão e arquivos do banco de dados
+├── database/      # usuários guardados na memória
 ├── middlewares/   # funções executadas entre a requisição e a resposta
 ├── routes/        # definição das rotas
-├── services/      # regras de negócio
 ├── types/         # tipos do TypeScript
 ├── app.ts         # configuração do Express, middlewares e rotas
 └── server.ts      # carrega o .env e inicia o servidor
@@ -187,6 +188,3 @@ O site fica na Vercel: https://agencia-turismo-frontend.vercel.app
 ## Licença
 
 [MIT](LICENSE)
-
-
-# Projeto em Andamento
