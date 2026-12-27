@@ -84,6 +84,7 @@ O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect**
 - `PORT`: porta da API (padrão `3001`). O Render define a dele sozinho.
 - `DATABASE_URL`: endereço de conexão do PostgreSQL. Contém a senha do banco.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
+- `ORIGIN_SECRET`: texto longo e aleatório, igual no Render e na Vercel. Com ele, a API confia no IP do visitante informado pela Vercel. No computador não precisa definir.
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno em modo de desenvolvimento. No servidor publicado não é usada.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
 - `FRONTEND_URL`: endereço do site. O site publicado chama a API pelo próprio endereço (`/api`), e a variável é usada para liberar chamadas diretas vindas dele e para montar o link de redefinição de senha. No Render, use `https://agencia-turismo-frontend.vercel.app`; no computador, não precisa definir.
@@ -153,7 +154,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 2. A API devolve o token em um cookie `httpOnly` (`Secure` no servidor e `SameSite=Strict`), que o navegador envia sozinho nas próximas chamadas, inclusive no Swagger. O token não vai no corpo da resposta, e o JavaScript da página não consegue lê-lo.
 3. Para sair, faça `POST /logout`.
 
-Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas por visitante, e 10 por e-mail, a cada 15 minutos. Atrás da Vercel, o visitante é identificado pelo cabeçalho `x-vercel-forwarded-for`.
+Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas por visitante, e 10 por e-mail, a cada 15 minutos. Atrás da Vercel, o visitante é identificado pelo cabeçalho `x-vercel-forwarded-for`, aceito só quando a requisição traz o `ORIGIN_SECRET`; nos outros casos, pelo `cf-connecting-ip` do Render.
 
 A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha. No servidor publicado, as contas criadas em `/cadastro` também não podem ser alteradas nem excluídas por ninguém.
 
@@ -239,7 +240,7 @@ A API roda no Render: https://agencia-turismo-api-utdu.onrender.com/health
 O site fica na Vercel: https://agencia-turismo-frontend.vercel.app
 
 - As variáveis de ambiente de produção (veja [Variáveis de Ambiente](#variáveis-de-ambiente)) são configuradas no painel do Render, nunca no código.
-- No Render são usadas `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_DEMO` e `NODE_VERSION` (`22`). Não defina `MODO_DESENVOLVIMENTO`.
+- No Render são usadas `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `ADMIN_DEMO`, `ORIGIN_SECRET` e `NODE_VERSION` (`22`). Não defina `MODO_DESENVOLVIMENTO`.
 - Build: `npm install --include=dev && npm run build`. Início: `npm run start`.
 - No plano gratuito o servidor dorme quando fica sem uso, então o primeiro acesso pode demorar um pouco.
 
