@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { DestinosController } from '../controllers/destinosController';
+import { Role } from '../config/roles';
 import { authenticate } from '../middlewares/authenticate';
+import { authorize } from '../middlewares/authorize';
 import { somenteDesenvolvimento } from '../middlewares/somenteDesenvolvimento';
 
 const routes = Router();
@@ -17,6 +19,23 @@ const destinosController = new DestinosController();
  *         description: Lista de destinos retornada com sucesso
  */
 routes.get('/destinos', destinosController.listar);
+
+/**
+ * @swagger
+ * /destinos/permissoes:
+ *   get:
+ *     summary: Diz se os destinos podem ser alterados neste servidor
+ *     description: Somente Admin. Retorna editavel = false no servidor publicado.
+ *     responses:
+ *       200:
+ *         description: Permissões retornadas
+ *       401:
+ *         description: Sem login
+ *       403:
+ *         description: Sem permissão
+ */
+// antes de /destinos/:id, para "permissoes" não ser lido como um ID
+routes.get('/destinos/permissoes', authenticate, authorize(Role.Admin), destinosController.permissoes);
 
 /**
  * @swagger
@@ -46,7 +65,7 @@ routes.get('/destinos/:id', destinosController.buscarPorId);
  * /destinos:
  *   post:
  *     summary: Cria um novo destino
- *     description: Só em modo de desenvolvimento.
+ *     description: Somente Admin e só em modo de desenvolvimento.
  *     requestBody:
  *       required: true
  *       content:
@@ -93,16 +112,16 @@ routes.get('/destinos/:id', destinosController.buscarPorId);
  *       401:
  *         description: Sem login
  *       403:
- *         description: Servidor publicado (somente leitura)
+ *         description: Sem permissão ou servidor publicado (somente leitura)
  */
-routes.post('/destinos', authenticate, somenteDesenvolvimento, destinosController.criar);
+routes.post('/destinos', authenticate, authorize(Role.Admin), somenteDesenvolvimento, destinosController.criar);
 
 /**
  * @swagger
  * /destinos/{id}:
  *   put:
  *     summary: Atualiza um destino existente
- *     description: Só em modo de desenvolvimento.
+ *     description: Somente Admin e só em modo de desenvolvimento.
  *     parameters:
  *       - in: path
  *         name: id
@@ -157,16 +176,16 @@ routes.post('/destinos', authenticate, somenteDesenvolvimento, destinosControlle
  *       401:
  *         description: Sem login
  *       403:
- *         description: Servidor publicado (somente leitura)
+ *         description: Sem permissão ou servidor publicado (somente leitura)
  */
-routes.put('/destinos/:id', authenticate, somenteDesenvolvimento, destinosController.atualizar);
+routes.put('/destinos/:id', authenticate, authorize(Role.Admin), somenteDesenvolvimento, destinosController.atualizar);
 
 /**
  * @swagger
  * /destinos/{id}:
  *   delete:
  *     summary: Remove um destino
- *     description: Só em modo de desenvolvimento.
+ *     description: Somente Admin e só em modo de desenvolvimento.
  *     parameters:
  *       - in: path
  *         name: id
@@ -184,8 +203,8 @@ routes.put('/destinos/:id', authenticate, somenteDesenvolvimento, destinosContro
  *       401:
  *         description: Sem login
  *       403:
- *         description: Servidor publicado (somente leitura)
+ *         description: Sem permissão ou servidor publicado (somente leitura)
  */
-routes.delete('/destinos/:id', authenticate, somenteDesenvolvimento, destinosController.deletar);
+routes.delete('/destinos/:id', authenticate, authorize(Role.Admin), somenteDesenvolvimento, destinosController.deletar);
 
 export default routes;

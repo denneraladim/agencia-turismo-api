@@ -139,10 +139,11 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | PUT | `/usuarios/:id` | Atualiza um usuário (só Admin) |
 | DELETE | `/usuarios/:id` | Apaga um usuário (só Admin) |
 | GET | `/destinos` | Lista todos os destinos, sem login |
+| GET | `/destinos/permissoes` | Diz se os destinos podem ser alterados neste servidor (só Admin) |
 | GET | `/destinos/:id` | Busca um destino pelo ID, sem login |
-| POST | `/destinos` | Cria um destino (só em desenvolvimento) |
-| PUT | `/destinos/:id` | Atualiza um destino (só em desenvolvimento) |
-| DELETE | `/destinos/:id` | Apaga um destino (só em desenvolvimento) |
+| POST | `/destinos` | Cria um destino (só Admin e em desenvolvimento) |
+| PUT | `/destinos/:id` | Atualiza um destino (só Admin e em desenvolvimento) |
+| DELETE | `/destinos/:id` | Apaga um destino (só Admin e em desenvolvimento) |
 | POST | `/pedidos` | Envia um pedido de orçamento, sem login (até 5 a cada 15 minutos) |
 | GET | `/pedidos` | Lista os pedidos recebidos (só Admin) |
 | PUT | `/pedidos/:id/atendido` | Marca um pedido como atendido (só Admin) |
@@ -207,7 +208,7 @@ Ficam guardados os 50 pedidos mais recentes, no banco. Só o Admin exclui, e ape
 
 ### Destinos
 
-A página de destinos do site lê esta tabela, então a leitura é pública. Criar, editar e apagar exige login **e** `MODO_DESENVOLVIMENTO=true`: no servidor publicado os destinos são somente para leitura, porque qualquer visitante consegue um login.
+A página de destinos do site lê esta tabela, então a leitura é pública. Criar, editar e apagar exige perfil Admin **e** `MODO_DESENVOLVIMENTO=true`: no servidor publicado os destinos são somente para leitura, porque qualquer visitante vira Admin. O nome não pode repetir, pois vira o endereço da página de detalhes.
 
 Campos de um destino: `nome`, `cidade`, `uf`, `preco` (inteiro, em reais) e `dias` são obrigatórios. `pais` (padrão `Brasil`), `descricao`, `passeios` (lista de textos) e `ativo` (padrão `true`) são opcionais. Destinos com `ativo: false` não aparecem no site.
 

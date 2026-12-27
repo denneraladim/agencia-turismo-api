@@ -37,7 +37,20 @@ function validarDestino(d: Partial<DestinoFormData>): string | null {
   return null;
 }
 
+// o nome vira o endereço da página de detalhes, então não pode repetir
+const nomeEmUso = async (nome: string, ignorarId?: number) => {
+  const chave = (v: string) =>
+    v.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return (await listarDestinos()).some((d) => d.id !== ignorarId && chave(d.nome) === chave(nome));
+};
+
+const NOME_REPETIDO = 'Já existe um destino com este nome.';
+
 export class DestinosController {
+  public permissoes(_req: Request, res: Response): Response {
+    return res.json({ editavel: process.env.MODO_DESENVOLVIMENTO === 'true' });
+  }
+
   public async listar(_req: Request, res: Response): Promise<Response> {
     return res.json(await listarDestinos());
   }
@@ -70,6 +83,10 @@ export class DestinosController {
       return res.status(400).json({ error: erroValidacao });
     }
 
+    if (await nomeEmUso(nome)) {
+      return res.status(400).json({ error: NOME_REPETIDO });
+    }
+
     const destino = await inserirDestino({
       nome,
       cidade,
@@ -100,6 +117,10 @@ export class DestinosController {
     const erroValidacao = validarDestino(data);
     if (erroValidacao) {
       return res.status(400).json({ error: erroValidacao });
+    }
+
+    if (data.nome !== undefined && (await nomeEmUso(data.nome, id))) {
+      return res.status(400).json({ error: NOME_REPETIDO });
     }
 
     // Só os campos conhecidos vão para o banco, então o corpo não troca o id.
