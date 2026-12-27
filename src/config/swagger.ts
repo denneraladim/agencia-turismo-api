@@ -20,20 +20,6 @@ const options: swaggerJSDoc.Options = {
         description: 'Servidor Local',
       },
     ],
-    components: {
-      securitySchemes: {
-        cookieAuth: {
-          type: 'apiKey',
-          in: 'cookie',
-          name: 'token',
-        },
-      },
-    },
-    security: [
-      {
-        cookieAuth: [],
-      },
-    ],
   },
   apis: ['./src/routes/*.ts'],
 };
