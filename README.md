@@ -131,9 +131,9 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | POST | `/logout` | Apaga o cookie da sessão |
 | POST | `/cadastro` | Cadastro aberto, sempre como Atendente (até 5 tentativas a cada 15 minutos) |
 | POST | `/senha/esqueci` | Gera o link de redefinição no terminal (só em desenvolvimento) |
-| POST | `/senha/redefinir` | Define a nova senha com o código do link |
+| POST | `/senha/redefinir` | Define a nova senha com o código do link (até 5 tentativas a cada 15 minutos) |
 | GET | `/usuarios/me` | Mostra o usuário logado |
-| PUT | `/usuarios/senha` | Troca a própria senha |
+| PUT | `/usuarios/senha` | Troca a própria senha (até 5 tentativas a cada 15 minutos; a conta de demonstração não pode) |
 | GET | `/usuarios` | Lista os usuários (só Admin) |
 | POST | `/usuarios` | Cria um usuário (só Admin) |
 | PUT | `/usuarios/:id` | Atualiza um usuário (só Admin) |
@@ -156,7 +156,9 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 
 Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas por visitante, e 10 por e-mail, a cada 15 minutos. Atrás da Vercel, o visitante é identificado pelo cabeçalho `x-vercel-forwarded-for`, aceito só quando a requisição traz o `ORIGIN_SECRET`; nos outros casos, pelo `cf-connecting-ip` do Render.
 
-A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha. No servidor publicado, as contas criadas em `/cadastro` também não podem ser alteradas nem excluídas por ninguém.
+A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha. No servidor publicado, as contas criadas em `/cadastro` também não podem ser editadas nem excluídas pelo Admin; só a própria pessoa troca a senha.
+
+O Atendente não acessa os pedidos nem a lista de usuários: consulta os próprios dados e troca a própria senha.
 
 ### Acesso de demonstração (proposital)
 
