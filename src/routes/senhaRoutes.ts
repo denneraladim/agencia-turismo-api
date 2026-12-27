@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { porVisitante } from '../config/limites';
 import { esqueciSenha, redefinirSenha } from '../controllers/senhaController';
 
 const router = Router();
 
 const limite = rateLimit({
   windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,

@@ -2,6 +2,7 @@
 
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { porVisitante } from '../config/limites';
 import { UsuarioController } from '../controllers/usuariosController';
 import { authenticate } from '../middlewares/authenticate';
 import { authorize } from '../middlewares/authorize';
@@ -12,6 +13,7 @@ const usuarioController = new UsuarioController();
 
 const limiteSenha = rateLimit({
   windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
@@ -20,6 +22,7 @@ const limiteSenha = rateLimit({
 
 const limiteCadastro = rateLimit({
   windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,

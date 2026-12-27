@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { porVisitante } from '../config/limites';
 import { PedidosController } from '../controllers/pedidosController';
 import { authenticate } from '../middlewares/authenticate';
 import { authorize } from '../middlewares/authorize';
@@ -11,6 +12,7 @@ const pedidosController = new PedidosController();
 
 const limitePedido = rateLimit({
   windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,

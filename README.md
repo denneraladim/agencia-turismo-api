@@ -153,7 +153,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 2. A API devolve o token em um cookie `httpOnly` (`Secure` no servidor e `SameSite=Strict`), que o navegador envia sozinho nas próximas chamadas, inclusive no Swagger. O token não vai no corpo da resposta, e o JavaScript da página não consegue lê-lo.
 3. Para sair, faça `POST /logout`.
 
-Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas a cada 15 minutos.
+Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas por visitante, e 10 por e-mail, a cada 15 minutos. Atrás da Vercel, o visitante é identificado pelo cabeçalho `x-vercel-forwarded-for`.
 
 A conta de demonstração não pode ser excluída e não muda nome, e-mail nem senha. No servidor publicado, as contas criadas em `/cadastro` também não podem ser alteradas nem excluídas por ninguém.
 

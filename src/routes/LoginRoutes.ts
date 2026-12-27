@@ -2,16 +2,31 @@
 
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { porVisitante } from '../config/limites';
 import { login, loginDemo, logout } from '../controllers/LoginController';
 
 const router = Router();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
   limit: 5,
   skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
+  message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
+});
+
+// Segura a adivinhação de senha mesmo que o endereço do visitante seja falsificado.
+const limitePorEmail = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  // os cabeçalhos da resposta são os do limite por visitante
+  standardHeaders: false,
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.body.email).trim().toLowerCase(),
+  skip: (req) => typeof req.body?.email !== 'string',
   message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
 });
 
@@ -46,7 +61,7 @@ const loginLimiter = rateLimit({
  *       429:
  *         description: Muitas tentativas
  */
-router.post('/login', loginLimiter, login);
+router.post('/login', loginLimiter, limitePorEmail, login);
 
 /**
  * @swagger
