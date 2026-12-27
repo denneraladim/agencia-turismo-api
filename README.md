@@ -60,6 +60,8 @@ Já vêm com o `npm install`. Estes foram os comandos usados para instalar cada 
       npm i --save-dev @types/swagger-ui-express @types/swagger-jsdoc
       npm i bcryptjs jsonwebtoken express-rate-limit
       npm i --save-dev @types/jsonwebtoken
+      npm i cookie-parser
+      npm i --save-dev @types/cookie-parser
       npm i cors
       npm i --save-dev @types/cors
       npm i @prisma/client@7 @prisma/adapter-pg@7
@@ -84,7 +86,7 @@ O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect**
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
 - `ADMIN_SENHA`: senha inicial de Ana e Bruno em modo de desenvolvimento. No servidor publicado não é usada.
 - `ADMIN_DEMO`: `true` liga o acesso de demonstração (`POST /login/demo`), em que **qualquer visitante vira Admin, sem senha**. Já vem ligado em modo de desenvolvimento.
-- `FRONTEND_URL`: endereço do site. A API só aceita pedidos vindos dele. No Render, use `https://agencia-turismo-frontend.vercel.app`; no computador, não precisa definir.
+- `FRONTEND_URL`: endereço do site. O site publicado chama a API pelo próprio endereço (`/api`), e a variável é usada para liberar chamadas diretas vindas dele e para montar o link de redefinição de senha. No Render, use `https://agencia-turismo-frontend.vercel.app`; no computador, não precisa definir.
 
 ## Banco de dados e Prisma
 
@@ -123,8 +125,9 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | Método | Rota | Resposta |
 |---|---|---|
 | GET | `/health` | `{ "status": "ok" }` |
-| POST | `/login` | Faz login e devolve o token |
+| POST | `/login` | Faz login e cria o cookie da sessão |
 | POST | `/login/demo` | Entra na conta de demonstração (Admin), se `ADMIN_DEMO` estiver ligado |
+| POST | `/logout` | Apaga o cookie da sessão |
 | POST | `/cadastro` | Cadastro aberto, sempre como Atendente (até 5 tentativas a cada 15 minutos) |
 | POST | `/senha/esqueci` | Gera o link de redefinição no terminal (só em desenvolvimento) |
 | POST | `/senha/redefinir` | Define a nova senha com o código do link |
@@ -147,7 +150,8 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 ### Login e usuários
 
 1. Faça `POST /login` com o e-mail e a senha de um usuário, ou `POST /login/demo` para entrar como Admin de demonstração.
-2. Envie o token no cabeçalho `Authorization: Bearer <token>`. No Swagger, cole o token no botão **Authorize**.
+2. A API devolve o token em um cookie `httpOnly` (`Secure` no servidor e `SameSite=Strict`), que o navegador envia sozinho nas próximas chamadas, inclusive no Swagger. O token não vai no corpo da resposta, e o JavaScript da página não consegue lê-lo.
+3. Para sair, faça `POST /logout`.
 
 Os perfis são `1` (Admin) e `2` (Atendente). O token vale por 1 dia, e o login aceita até 5 tentativas erradas a cada 15 minutos.
 
@@ -158,7 +162,7 @@ A conta de demonstração não pode ser excluída e não muda nome, e-mail nem s
 Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" do frontend existe para que qualquer pessoa conheça a área administrativa sem pedir senha. Em um sistema real isso não deve existir. Os cuidados tomados:
 
 - O acesso vem desligado e só é ligado por `ADMIN_DEMO=true` (ou em modo de desenvolvimento).
-- Não há senha no código do site: a API entrega o token de uma conta separada.
+- Não há senha no código do site: a API abre a sessão de uma conta separada.
 - A conta de demonstração não pode ser excluída nem alterada.
 - No servidor publicado, as contas criadas por visitantes em `/cadastro` são protegidas: um visitante não mexe na conta de outro.
 - No servidor publicado, os e-mails dos outros usuários aparecem escondidos (`ma***@exemplo.com`). Em modo de desenvolvimento aparecem completos.

@@ -2,7 +2,7 @@
 
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { login, loginDemo } from '../controllers/LoginController';
+import { login, loginDemo, logout } from '../controllers/LoginController';
 
 const router = Router();
 
@@ -20,7 +20,7 @@ const loginLimiter = rateLimit({
  * /login:
  *   post:
  *     summary: Realiza a autenticação do usuário
- *     description: Copie o token da resposta e cole no botão Authorize.
+ *     description: O token é devolvido em um cookie httpOnly, que o navegador envia sozinho.
  *     security: []
  *     requestBody:
  *       required: true
@@ -61,5 +61,17 @@ router.post('/login', loginLimiter, login);
  *         description: Demonstração desligada
  */
 router.post('/login/demo', loginDemo);
+
+/**
+ * @swagger
+ * /logout:
+ *   post:
+ *     summary: Encerra a sessão apagando o cookie
+ *     security: []
+ *     responses:
+ *       204:
+ *         description: Sessão encerrada
+ */
+router.post('/logout', logout);
 
 export default router;

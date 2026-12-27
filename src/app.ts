@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import express, { type ErrorRequestHandler } from 'express';
 import { corsConfigurado } from './config/cors';
 import LoginRoutes from './routes/LoginRoutes';
@@ -17,6 +18,7 @@ if (process.env.MODO_DESENVOLVIMENTO !== 'true') {
 
 app.use(corsConfigurado);
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });

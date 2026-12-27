@@ -3,6 +3,7 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import { COOKIE_SESSAO, opcoesCookie } from '../config/sessao';
 import { buscarDemo, buscarPorEmail, type Usuario } from '../database/usuarios';
 
 const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
@@ -11,10 +12,18 @@ const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
     expiresIn: '1d',
   });
 
+  // o token vai só no cookie, nunca no corpo da resposta
+  res.cookie(COOKIE_SESSAO, token, opcoesCookie());
+
   return res.status(200).json({
-    token,
     user: { id: usuario.id, nome: usuario.nome, email: usuario.email, role: usuario.role },
   });
+};
+
+// Apaga só o cookie deste navegador: a conta de demonstração é de vários visitantes.
+export const logout = (_req: Request, res: Response) => {
+  res.clearCookie(COOKIE_SESSAO, opcoesCookie());
+  return res.status(204).end();
 };
 
 // Entra na conta de demonstração, sem senha.

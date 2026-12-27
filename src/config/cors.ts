@@ -12,5 +12,5 @@ const origens = (process.env.FRONTEND_URL ?? padrao)
 export const corsConfigurado = cors({
   origin: origens,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type'],
 });

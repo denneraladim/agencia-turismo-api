@@ -10,8 +10,8 @@ const options: swaggerJSDoc.Options = {
       version: '1.0.0',
       description:
         'Documentação da API da Agência de Turismo.\n\n' +
-        '**Autenticação:** faça login em `POST /login`, copie o token da resposta ' +
-        'e cole no botão Authorize. ' +
+        '**Autenticação:** faça login em `POST /login`. A API cria um cookie httpOnly ' +
+        'e o navegador o envia nas próximas chamadas. ' +
         'Rotas protegidas respondem 401 sem login e 403 sem permissão.',
     },
     servers: [
@@ -22,16 +22,16 @@ const options: swaggerJSDoc.Options = {
     ],
     components: {
       securitySchemes: {
-        bearerAuth: {
-          type: 'http',
-          scheme: 'bearer',
-          bearerFormat: 'JWT',
+        cookieAuth: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: 'token',
         },
       },
     },
     security: [
       {
-        bearerAuth: [],
+        cookieAuth: [],
       },
     ],
   },

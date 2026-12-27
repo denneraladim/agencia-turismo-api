@@ -1,11 +1,12 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
+import { COOKIE_SESSAO } from '../config/sessao';
 import { buscarPorId } from '../database/usuarios';
 
 export async function authenticate(req: Request, res: Response, next: NextFunction) {
-  const header = req.headers.authorization;
+  const token = req.cookies?.[COOKIE_SESSAO];
 
-  if (!header?.startsWith('Bearer ')) {
+  if (!token) {
     return res.status(401).json({ message: 'Token ausente' });
   }
 
@@ -16,7 +17,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 
   let payload: JwtPayload;
   try {
-    payload = jwt.verify(header.slice(7), secret, { algorithms: ['HS256'] }) as JwtPayload;
+    payload = jwt.verify(token, secret, { algorithms: ['HS256'] }) as JwtPayload;
   } catch {
     return res.status(401).json({ message: 'Token inválido ou expirado' });
   }
