@@ -144,8 +144,8 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | PUT | `/destinos/:id` | Atualiza um destino (só em desenvolvimento) |
 | DELETE | `/destinos/:id` | Apaga um destino (só em desenvolvimento) |
 | POST | `/pedidos` | Envia um pedido de orçamento, sem login (até 5 a cada 15 minutos) |
-| GET | `/pedidos` | Lista os pedidos recebidos (Admin e Atendente) |
-| PUT | `/pedidos/:id/atendido` | Marca um pedido como atendido (Admin e Atendente) |
+| GET | `/pedidos` | Lista os pedidos recebidos (só Admin) |
+| PUT | `/pedidos/:id/atendido` | Marca um pedido como atendido (só Admin) |
 | DELETE | `/pedidos/:id` | Exclui um pedido (só Admin e em desenvolvimento) |
 
 ### Login e usuários
@@ -199,7 +199,7 @@ O link vale por 30 minutos e só pode ser usado uma vez. Ele aponta para `http:/
 
 ### Pedidos de orçamento
 
-Qualquer visitante envia `nome`, `telefone` e `destino`. A lista exige login. No servidor publicado, mostra só os 4 últimos dígitos do telefone; em modo de desenvolvimento, o número completo. Como qualquer pessoa pode entrar como Admin de demonstração, o nome enviado por um visitante fica visível para outros: use dados inventados.
+Qualquer visitante envia `nome`, `telefone` e `destino`. A lista é só para o Admin. No servidor publicado, mostra só os 4 últimos dígitos do telefone; em modo de desenvolvimento, o número completo. Como qualquer pessoa pode entrar como Admin de demonstração, o nome enviado por um visitante fica visível para outros: use dados inventados.
 
 Ficam guardados os 50 pedidos mais recentes, no banco. Só o Admin exclui, e apenas em modo de desenvolvimento (no servidor publicado qualquer visitante vira Admin). A lista começa vazia: a API não cria pedidos de exemplo.
 

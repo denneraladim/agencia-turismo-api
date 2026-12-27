@@ -57,7 +57,7 @@ router.post('/pedidos', limitePedido, pedidosController.criar);
  * /pedidos:
  *   get:
  *     summary: Lista os pedidos recebidos
- *     description: Do mais novo para o mais antigo, com o telefone escondido em parte fora do modo de desenvolvimento. Admin e Atendente.
+ *     description: Do mais novo para o mais antigo, com o telefone escondido em parte fora do modo de desenvolvimento. Somente Admin.
  *     responses:
  *       200:
  *         description: Lista de pedidos
@@ -66,7 +66,7 @@ router.post('/pedidos', limitePedido, pedidosController.criar);
  *       403:
  *         description: Sem permissão
  */
-router.get('/pedidos', authenticate, authorize(Role.Admin, Role.Atendente), pedidosController.listar);
+router.get('/pedidos', authenticate, authorize(Role.Admin), pedidosController.listar);
 
 /**
  * @swagger
@@ -90,7 +90,7 @@ router.get('/pedidos', authenticate, authorize(Role.Admin, Role.Atendente), pedi
  *       404:
  *         description: Pedido não encontrado
  */
-router.put('/pedidos/:id/atendido', authenticate, authorize(Role.Admin, Role.Atendente), pedidosController.atender);
+router.put('/pedidos/:id/atendido', authenticate, authorize(Role.Admin), pedidosController.atender);
 
 /**
  * @swagger
