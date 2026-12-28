@@ -21,9 +21,8 @@ if (process.env.MODO_DESENVOLVIMENTO !== 'true') {
   app.set('trust proxy', 1);
 }
 
-// A API local entra como Admin sem senha e só escuta este computador. Conferir o
-// endereço chamado impede que outro site chegue a ela apontando o próprio domínio
-// para cá (DNS rebinding).
+// A API local entra como Admin sem senha. Conferir o endereço chamado impede que
+// outro site chegue a ela apontando o próprio domínio para cá (DNS rebinding).
 if (process.env.MODO_DESENVOLVIMENTO === 'true') {
   app.use((req, res, next) => {
     if (['localhost', '127.0.0.1', '[::1]'].includes(req.hostname)) return next();
@@ -69,10 +68,9 @@ const PORT = process.env.PORT || 3001;
 
 const iniciar = async () => {
   await prepararBanco();
-  const avisar = () => console.log(`Servidor rodando em http://localhost:${PORT}`);
-  // Em desenvolvimento há Admin sem senha: só este computador pode chamar a API.
-  if (process.env.MODO_DESENVOLVIMENTO === 'true') app.listen(Number(PORT), 'localhost', avisar);
-  else app.listen(PORT, avisar);
+  app.listen(PORT, () => {
+    console.log(`Servidor rodando na porta ${PORT}`);
+  });
 };
 
 // Os testes importam o app sem ligar o servidor nem preparar o banco.

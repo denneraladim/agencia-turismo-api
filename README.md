@@ -80,7 +80,7 @@ DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
 
 O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto.
 
-- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nesse modo a API só aceita conexões do próprio computador e só responde quando chamada por `localhost` ou `127.0.0.1`. Nunca defina no servidor.
+- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nesse modo a API só responde quando chamada por `localhost` ou `127.0.0.1`, mas aceita conexões da rede: use só em uma rede de confiança. Nunca defina no servidor.
 - `PORT`: porta da API (padrão `3001`). O Render define a dele sozinho.
 - `DATABASE_URL`: endereço de conexão do PostgreSQL. Contém a senha do banco.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
