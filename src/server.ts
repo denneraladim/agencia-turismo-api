@@ -21,15 +21,6 @@ if (process.env.MODO_DESENVOLVIMENTO !== 'true') {
   app.set('trust proxy', 1);
 }
 
-// A API local entra como Admin sem senha. Conferir o endereço chamado impede que
-// outro site chegue a ela apontando o próprio domínio para cá (DNS rebinding).
-if (process.env.MODO_DESENVOLVIMENTO === 'true') {
-  app.use((req, res, next) => {
-    if (['localhost', '127.0.0.1', '[::1]'].includes(req.hostname)) return next();
-    res.status(403).json({ error: 'Em desenvolvimento, a API só responde em localhost.' });
-  });
-}
-
 app.use(corsConfigurado);
 app.use(express.json());
 app.use(cookieParser());
