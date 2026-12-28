@@ -7,16 +7,12 @@ const textoValido = (v: unknown): v is string =>
 const telefoneValido = (v: unknown): v is string =>
   typeof v === 'string' && v.length <= 20 && /^[\d\s()+-]+$/.test(v) && v.replace(/\D/g, '').length >= 8;
 
-// Qualquer visitante vira Admin na demonstração publicada, então lá o telefone
-// aparece escondido. Em desenvolvimento aparece completo.
-// "excluivel" avisa o site se a exclusão está disponível.
 const publico = (pedido: Pedido) =>
   process.env.MODO_DESENVOLVIMENTO === 'true'
     ? { ...pedido, excluivel: true }
     : { ...pedido, telefone: `•••••-${pedido.telefone.replace(/\D/g, '').slice(-4)}`, excluivel: false };
 
 export class PedidosController {
-  // Aberto a qualquer visitante: responde só com a confirmação.
   public async criar(req: Request, res: Response): Promise<Response> {
     const { nome, telefone, destino } = req.body ?? {};
 

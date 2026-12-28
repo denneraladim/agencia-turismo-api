@@ -1,4 +1,3 @@
-// Regras de contas no site publicado, com o banco simulado em memória.
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -7,7 +6,6 @@ import { after, before, test } from 'node:test';
 process.env.DATABASE_URL = 'postgresql://teste:teste@127.0.0.1:1/teste';
 process.env.JWT_SECRET = 'segredo-de-teste';
 process.env.ADMIN_DEMO = 'true';
-// 'false' em vez de apagar: o .env carregado pelo servidor não sobrescreve.
 process.env.MODO_DESENVOLVIMENTO = 'false';
 
 const tabela: any[] = [];
@@ -50,13 +48,11 @@ const chamar = async (metodo: string, caminho: string, corpo?: unknown) => {
 };
 
 before(async () => {
-  // importados aqui para lerem as variáveis definidas acima
   const { prisma } = require('../src/database/conexao');
   Object.defineProperty(prisma, 'usuario', { value: usuarioSimulado, configurable: true });
   const tx = { usuario: usuarioSimulado, $executeRaw: async () => 0 };
   Object.defineProperty(prisma, '$transaction', { value: (fn: any) => fn(tx), configurable: true });
 
-  // um Admin que não é o da demonstração, já existente no banco
   tabela.push({ id: ++ultimoId, nome: 'Outro Admin', email: 'outro@teste.exemplo', senha: 'x', role: 1, tokenVersion: 0, demo: false, visitante: false });
   await require('../src/database/usuarios').semearUsuarios();
 

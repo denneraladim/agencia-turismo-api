@@ -5,13 +5,11 @@ export type { Pedido };
 
 const LIMITE = 50;
 
-// Os mais novos primeiro.
 export const listarPedidos = () => prisma.pedido.findMany({ orderBy: { id: 'desc' } });
 
 export async function inserirPedido({ nome, telefone, destino }: Pick<Pedido, 'nome' | 'telefone' | 'destino'>) {
   await prisma.pedido.create({ data: { nome, telefone, destino } });
 
-  // descarta os mais antigos
   const [excedente] = await prisma.pedido.findMany({
     orderBy: { id: 'desc' },
     skip: LIMITE,

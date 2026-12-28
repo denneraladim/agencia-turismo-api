@@ -1,4 +1,3 @@
-// Preços, durações e textos de exemplo: trocar pelos dados reais da agência.
 export const destinosExemplo = [
   { nome: "Parque Ibirapuera", cidade: "São Paulo", uf: "SP", preco: 70, dias: 1, descricao: "Passeio pelo parque mais conhecido da capital paulista.", passeios: ["Caminhada guiada pelo parque", "Visita ao lago e à área dos museus"] },
   { nome: "Cataratas do Iguaçu", cidade: "Foz do Iguaçu", uf: "PR", preco: 220, dias: 4, descricao: "Um dos cenários naturais mais famosos do Brasil.", passeios: ["Trilha das Cataratas no Parque Nacional", "Visita ao Parque das Aves"] },

@@ -1,5 +1,3 @@
-
-
 import type { Request, Response } from 'express';
 import { idValido } from '../database/conexao';
 import {
@@ -37,7 +35,6 @@ function validarDestino(d: Partial<DestinoFormData>): string | null {
   return null;
 }
 
-// o nome vira o endereço da página de detalhes, então não pode repetir
 const nomeEmUso = async (nome: string, ignorarId?: number) => {
   const chave = (v: string) =>
     v.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -123,7 +120,6 @@ export class DestinosController {
       return res.status(400).json({ error: NOME_REPETIDO });
     }
 
-    // Só os campos conhecidos vão para o banco, então o corpo não troca o id.
     const destino = await alterarDestino(id, data);
     if (!destino) {
       return res.status(404).json({ error: 'Destino não encontrado.' });

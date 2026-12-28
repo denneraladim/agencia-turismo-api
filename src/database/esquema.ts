@@ -30,7 +30,6 @@ const TABELAS = [
     descricao TEXT,
     ativo BOOLEAN NOT NULL DEFAULT TRUE
   )`,
-  // campos que o site mostra; ADD COLUMN também atualiza bancos que já existiam
   `ALTER TABLE destinos
     ALTER COLUMN pais SET DEFAULT 'Brasil',
     ADD COLUMN IF NOT EXISTS cidade TEXT NOT NULL DEFAULT '',
@@ -40,7 +39,6 @@ const TABELAS = [
     ADD COLUMN IF NOT EXISTS passeios TEXT[] NOT NULL DEFAULT '{}'`,
 ];
 
-// Cria o que faltar e repõe os dados de exemplo. Pode rodar a cada início.
 export async function prepararBanco() {
   for (const tabela of TABELAS) {
     await prisma.$executeRawUnsafe(tabela);

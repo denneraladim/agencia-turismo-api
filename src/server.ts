@@ -12,11 +12,8 @@ import { prepararBanco } from './database/esquema';
 
 const app = express();
 
-// não anuncia a tecnologia usada
 app.disable('x-powered-by');
 
-// No servidor, a API fica atrás de um proxy: sem isto, o limite de tentativas
-// seria o mesmo para todos os visitantes. O 1 confia só no último salto.
 if (process.env.MODO_DESENVOLVIMENTO !== 'true') {
   app.set('trust proxy', 1);
 }
@@ -25,10 +22,8 @@ app.use(corsConfigurado);
 app.use(express.json());
 app.use(cookieParser());
 
-// Nada da API fica guardado no navegador ou em proxies: há dados de usuários e de pedidos.
 app.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
-  // o navegador não adivinha o tipo do conteúdo
   res.setHeader('X-Content-Type-Options', 'nosniff');
   next();
 });
@@ -47,7 +42,6 @@ if (process.env.MODO_DESENVOLVIMENTO === 'true') {
   setupSwagger(app);
 }
 
-// Erros inesperados (banco fora do ar, por exemplo) sem mostrar detalhes internos.
 const tratarErro: ErrorRequestHandler = (erro, _req, res, _next) => {
   const status = erro.status ?? 500;
   if (status >= 500) console.error(erro);
@@ -64,7 +58,6 @@ const iniciar = async () => {
   });
 };
 
-// Os testes importam o app sem ligar o servidor nem preparar o banco.
 if (require.main === module) {
   iniciar().catch((erro) => {
     console.error('Não foi possível preparar o banco de dados:', erro.message);

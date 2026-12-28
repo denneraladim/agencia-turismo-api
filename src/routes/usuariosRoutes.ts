@@ -1,5 +1,3 @@
-
-
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { porVisitante } from '../config/limites';
@@ -60,7 +58,6 @@ const limiteCadastro = rateLimit({
  *       429:
  *         description: Muitas tentativas
  */
-// freia rajadas na criação pelo Admin; o teto de contas é garantido no banco
 const limiteCriacao = rateLimit({
   windowMs: 15 * 60 * 1000,
   keyGenerator: porVisitante,

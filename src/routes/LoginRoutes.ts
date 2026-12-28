@@ -1,5 +1,3 @@
-
-
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { porVisitante } from '../config/limites';
@@ -17,12 +15,10 @@ const loginLimiter = rateLimit({
   message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
 });
 
-// Segura a adivinhação de senha mesmo que o endereço do visitante seja falsificado.
 const limitePorEmail = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,
-  // os cabeçalhos da resposta são os do limite por visitante
   standardHeaders: false,
   legacyHeaders: false,
   keyGenerator: (req) => String(req.body.email).trim().toLowerCase(),
@@ -30,7 +26,6 @@ const limitePorEmail = rateLimit({
   message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
 });
 
-// Entra sem senha, então só freia repetições. Folgado: várias pessoas podem dividir a mesma rede.
 const limiteDemo = rateLimit({
   windowMs: 15 * 60 * 1000,
   keyGenerator: porVisitante,

@@ -34,7 +34,6 @@ routes.get('/destinos', destinosController.listar);
  *       403:
  *         description: Sem permissão
  */
-// antes de /destinos/:id, para "permissoes" não ser lido como um ID
 routes.get('/destinos/permissoes', authenticate, authorize(Role.Admin), destinosController.permissoes);
 
 /**

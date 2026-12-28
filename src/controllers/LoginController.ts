@@ -1,5 +1,3 @@
-
-
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
@@ -12,7 +10,6 @@ const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
     expiresIn: '1d',
   });
 
-  // o token vai só no cookie, nunca no corpo da resposta
   res.cookie(COOKIE_SESSAO, token, opcoesCookie());
 
   return res.status(200).json({
@@ -20,13 +17,11 @@ const abrirSessao = (res: Response, usuario: Usuario, secret: string) => {
   });
 };
 
-// Apaga só o cookie deste navegador: a conta de demonstração é de vários visitantes.
 export const logout = (_req: Request, res: Response) => {
   res.clearCookie(COOKIE_SESSAO, opcoesCookie());
   return res.status(204).end();
 };
 
-// Entra na conta de demonstração, sem senha.
 export const loginDemo = async (_req: Request, res: Response) => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {

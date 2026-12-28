@@ -1,5 +1,3 @@
-
-
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
 import { Role } from '../config/roles';
@@ -18,17 +16,13 @@ import {
   type Usuario,
 } from '../database/usuarios';
 
-// Nunca devolve o hash da senha.
 const publico = ({ id, nome, email, role }: Usuario) => ({ id, nome, email, role });
 
-// ma***@gmail.com
 const mascarar = (email: string) => {
   const [nome = '', dominio = ''] = email.split('@');
   return `${nome.slice(0, Math.min(2, nome.length - 1))}***@${dominio}`;
 };
 
-// Com a demonstração ligada, qualquer visitante vira Admin, então os e-mails
-// dos outros usuários aparecem escondidos. Em desenvolvimento aparecem completos.
 const visivelPara = async (req: Request) => {
   const ocultar = process.env.MODO_DESENVOLVIMENTO !== 'true' && Boolean(await buscarDemo());
 
@@ -51,14 +45,11 @@ const emailEmUso = async (email: string, ignorarId?: number) => {
   return dono !== undefined && dono.id !== ignorarId;
 };
 
-// No servidor publicado, o único Admin é o da demonstração: como qualquer visitante
-// entra nela, ninguém cria nem promove outro Admin, e há um teto de contas criadas.
 const publicado = () => process.env.MODO_DESENVOLVIMENTO !== 'true';
 const LIMITE_CRIADAS = 20;
 const SEM_NOVO_ADMIN = 'Neste site de demonstração, não é possível criar outro Admin.';
 
 export class UsuarioController {
-  // Cadastro aberto: o perfil é sempre Atendente, mesmo que o corpo peça outro.
   public cadastrar = (req: Request, res: Response): Promise<Response> => {
     const { nome, email, senha } = req.body ?? {};
     req.body = { nome, email, senha, role: Role.Atendente };
@@ -90,7 +81,6 @@ export class UsuarioController {
     if (!roleValida(role)) {
       return res.status(400).json({ error: 'Role inválida.' });
     }
-    // o cadastro aberto já força Atendente e tem o próprio teto de contas
     const comTeto = publicado() && visitante !== true;
     if (comTeto && role === Role.Admin) {
       return res.status(403).json({ error: SEM_NOVO_ADMIN });
@@ -107,7 +97,7 @@ export class UsuarioController {
       email: emailFinal,
       senha: hash,
       role,
-      visitante: visitante === true, // pelo Express, o 3º argumento é o next
+      visitante: visitante === true,
     };
     const usuario = comTeto ? await inserirComTeto(dados, LIMITE_CRIADAS) : await inserirUsuario(dados);
     if (usuario === 'cheio') {
@@ -151,7 +141,6 @@ export class UsuarioController {
       return res.status(403).json({ error: SEM_NOVO_ADMIN });
     }
 
-    // o formulário devolve o e-mail escondido quando ele não foi trocado
     const informado = email?.trim().toLowerCase();
     const emailFinal = informado === mascarar(usuario.email) ? undefined : informado;
     if (emailFinal && (await emailEmUso(emailFinal, id))) {
@@ -185,7 +174,7 @@ export class UsuarioController {
       return res.status(400).json({ erro: 'A senha atual está incorreta.' });
     }
 
-    await trocarSenha(usuario.id, await bcrypt.hash(novaSenha, 10)); // derruba os tokens antigos
+    await trocarSenha(usuario.id, await bcrypt.hash(novaSenha, 10));
 
     return res.json({ message: 'Senha alterada. Faça login novamente.' });
   }
