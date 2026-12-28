@@ -173,7 +173,7 @@ Este é um projeto de portfólio. O botão "Entrar como Admin (demonstração)" 
 
 No servidor publicado, o único Admin é o de demonstração, que só existe com `ADMIN_DEMO=true`. O `/cadastro` cria apenas Atendentes e, sem essa variável, a API começa sem nenhum usuário.
 
-O visitante ainda pode criar, editar e excluir as demais contas: os usuários de exemplo e os criados pelo próprio Admin. Os dados ficam no banco e continuam depois que o servidor reinicia. São guardadas só as 20 contas de visitantes mais recentes.
+O visitante ainda pode criar, editar e excluir as demais contas: os usuários de exemplo e os criados pelo próprio Admin. No servidor publicado, essas contas são sempre de Atendente (ninguém cria nem promove um Admin), há no máximo 20 delas, e a API rebaixa ao iniciar qualquer outro Admin que exista com a demonstração ligada. Os dados ficam no banco e continuam depois que o servidor reinicia. São guardadas só as 20 contas de visitantes mais recentes.
 
 #### Usuários de demonstração
 

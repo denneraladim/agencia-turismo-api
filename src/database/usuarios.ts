@@ -118,6 +118,14 @@ export async function semearUsuarios() {
     return;
   }
 
+  // No servidor publicado, rebaixa Admins criados por visitantes e derruba as sessões deles.
+  if (!desenvolvimento) {
+    await prisma.usuario.updateMany({
+      where: { role: Role.Admin, demo: false },
+      data: { role: Role.Atendente, tokenVersion: { increment: 1 } },
+    });
+  }
+
   // Usuários fictícios de exemplo. Em desenvolvimento entram com ADMIN_SENHA;
   // no servidor publicado, ninguém conhece a senha.
   if (!desenvolvimento || ADMIN_SENHA) {

@@ -50,6 +50,12 @@ const emailEmUso = async (email: string, ignorarId?: number) => {
   return dono !== undefined && dono.id !== ignorarId;
 };
 
+// No servidor publicado, o único Admin é o da demonstração: como qualquer visitante
+// entra nela, ninguém cria nem promove outro Admin, e há um teto de contas criadas.
+const publicado = () => process.env.MODO_DESENVOLVIMENTO !== 'true';
+const LIMITE_CRIADAS = 20;
+const SEM_NOVO_ADMIN = 'Neste site de demonstração, não é possível criar outro Admin.';
+
 export class UsuarioController {
   // Cadastro aberto: o perfil é sempre Atendente, mesmo que o corpo peça outro.
   public cadastrar = (req: Request, res: Response): Promise<Response> => {
@@ -82,6 +88,15 @@ export class UsuarioController {
     }
     if (!roleValida(role)) {
       return res.status(400).json({ error: 'Role inválida.' });
+    }
+    // o cadastro aberto já força Atendente e tem o próprio teto de contas
+    if (publicado() && visitante !== true) {
+      if (role === Role.Admin) {
+        return res.status(403).json({ error: SEM_NOVO_ADMIN });
+      }
+      if ((await listarUsuarios()).filter((u) => !u.demo && !u.visitante).length >= LIMITE_CRIADAS) {
+        return res.status(403).json({ error: 'Limite de contas da demonstração atingido. Exclua uma para criar outra.' });
+      }
     }
 
     const hash = await bcrypt.hash(senha, 10);
@@ -129,6 +144,10 @@ export class UsuarioController {
     }
     if (id === req.user?.sub && role !== undefined && role !== Role.Admin) {
       return res.status(400).json({ error: 'Você não pode remover seu próprio acesso de Admin.' });
+    }
+
+    if (publicado() && role === Role.Admin && usuario.role !== Role.Admin) {
+      return res.status(403).json({ error: SEM_NOVO_ADMIN });
     }
 
     // o formulário devolve o e-mail escondido quando ele não foi trocado
