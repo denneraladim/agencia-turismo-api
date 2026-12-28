@@ -80,7 +80,7 @@ DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
 
 O banco precisa ser PostgreSQL. No Neon, o endereço está no botão **Connect** do projeto.
 
-- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nunca defina no servidor.
+- `MODO_DESENVOLVIMENTO`: `true` só no seu computador. Liga o Swagger, o link de redefinição de senha no terminal, o acesso de demonstração, e mostra os e-mails completos. Nesse modo a API só aceita conexões do próprio computador (`localhost`). Nunca defina no servidor.
 - `PORT`: porta da API (padrão `3001`). O Render define a dele sozinho.
 - `DATABASE_URL`: endereço de conexão do PostgreSQL. Contém a senha do banco.
 - `JWT_SECRET`: texto longo e aleatório, usado para assinar o token do login.
@@ -122,6 +122,24 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | `npm run db:generate` | Gera o Prisma Client a partir de `prisma/schema.prisma` |
 | `npm run db:studio` | Abre o Prisma Studio para ver os dados do banco |
 
+## Testes
+
+São 6 testes em [test/usuarios.test.ts](test/usuarios.test.ts), com o executor do próprio Node.js (`node:test`). O banco é simulado em memória, então não precisa de PostgreSQL nem de `.env`.
+
+```bash
+npm test
+```
+
+Eles conferem as regras de contas do site publicado:
+
+- um Admin que não é o da demonstração é rebaixado, e as sessões dele são encerradas
+- ninguém cria outro Admin nem promove um Atendente
+- a demonstração cria no máximo 20 contas
+- o cadastro aberto cria só Atendente
+- as respostas da API não ficam guardadas em cache
+
+O GitHub roda a checagem de tipos, os testes e o build a cada push no `main` e em cada pull request ([ci.yml](.github/workflows/ci.yml)).
+
 ## Rotas
 
 | Método | Rota | Resposta |
@@ -136,7 +154,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | GET | `/usuarios/me` | Mostra o usuário logado |
 | PUT | `/usuarios/senha` | Troca a própria senha (até 5 tentativas a cada 15 minutos; a conta de demonstração não pode) |
 | GET | `/usuarios` | Lista os usuários (só Admin) |
-| POST | `/usuarios` | Cria um usuário (só Admin) |
+| POST | `/usuarios` | Cria um usuário (só Admin; até 30 tentativas a cada 15 minutos) |
 | PUT | `/usuarios/:id` | Atualiza um usuário (só Admin) |
 | DELETE | `/usuarios/:id` | Apaga um usuário (só Admin) |
 | GET | `/destinos` | Lista todos os destinos, sem login |
