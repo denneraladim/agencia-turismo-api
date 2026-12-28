@@ -72,6 +72,12 @@ test('rebaixa o Admin que não é o da demonstração e encerra as sessões dele
   assert.equal(tabela.find((u) => u.demo).role, 1);
 });
 
+test('as respostas da API não podem ser guardadas em cache', async () => {
+  const { status, resposta } = await chamar('GET', '/usuarios');
+  assert.equal(status, 200);
+  assert.equal(resposta.headers.get('cache-control'), 'no-store');
+});
+
 test('não cria outro Admin', async () => {
   assert.equal((await chamar('POST', '/usuarios', { ...novo, role: 1 })).status, 403);
 });

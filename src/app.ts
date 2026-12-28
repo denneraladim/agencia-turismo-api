@@ -20,6 +20,12 @@ app.use(corsConfigurado);
 app.use(express.json());
 app.use(cookieParser());
 
+// Nada da API fica guardado no navegador ou em proxies: há dados de usuários e de pedidos.
+app.use((_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
 });
