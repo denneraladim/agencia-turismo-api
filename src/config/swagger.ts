@@ -16,8 +16,12 @@ const options: swaggerJSDoc.Options = {
     },
     servers: [
       {
-        url: '/',
+        url: 'http://localhost:3001',
         description: 'Servidor Local',
+      },
+      {
+        url: 'https://agencia-turismo-api-utdu.onrender.com',
+        description: 'Servidor de Produção (Render)',
       },
     ],
   },
