@@ -10,10 +10,23 @@ import { setupSwagger } from './config/swagger';
 
 const app = express();
 
+// não anuncia a tecnologia usada
+app.disable('x-powered-by');
+
 // No servidor, a API fica atrás de um proxy: sem isto, o limite de tentativas
 // seria o mesmo para todos os visitantes. O 1 confia só no último salto.
 if (process.env.MODO_DESENVOLVIMENTO !== 'true') {
   app.set('trust proxy', 1);
+}
+
+// A API local entra como Admin sem senha e só escuta este computador. Conferir o
+// endereço chamado impede que outro site chegue a ela apontando o próprio domínio
+// para cá (DNS rebinding).
+if (process.env.MODO_DESENVOLVIMENTO === 'true') {
+  app.use((req, res, next) => {
+    if (['localhost', '127.0.0.1', '[::1]'].includes(req.hostname)) return next();
+    res.status(403).json({ error: 'Em desenvolvimento, a API só responde em localhost.' });
+  });
 }
 
 app.use(corsConfigurado);
@@ -23,6 +36,8 @@ app.use(cookieParser());
 // Nada da API fica guardado no navegador ou em proxies: há dados de usuários e de pedidos.
 app.use((_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
+  // o navegador não adivinha o tipo do conteúdo
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   next();
 });
 

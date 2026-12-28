@@ -30,6 +30,16 @@ const limitePorEmail = rateLimit({
   message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
 });
 
+// Entra sem senha, então só freia repetições. Folgado: várias pessoas podem dividir a mesma rede.
+const limiteDemo = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
+});
+
 /**
  * @swagger
  * /login:
@@ -74,8 +84,10 @@ router.post('/login', loginLimiter, limitePorEmail, login);
  *         description: Login realizado com sucesso
  *       404:
  *         description: Demonstração desligada
+ *       429:
+ *         description: Muitas tentativas
  */
-router.post('/login/demo', loginDemo);
+router.post('/login/demo', limiteDemo, loginDemo);
 
 /**
  * @swagger
