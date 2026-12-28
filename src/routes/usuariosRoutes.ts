@@ -60,6 +60,16 @@ const limiteCadastro = rateLimit({
  *       429:
  *         description: Muitas tentativas
  */
+// freia rajadas na criação pelo Admin; o teto de contas é garantido no banco
+const limiteCriacao = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: porVisitante,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { erro: 'Muitas tentativas. Tente novamente em alguns minutos.' },
+});
+
 router.post('/cadastro', limiteCadastro, usuarioController.cadastrar);
 
 /**
@@ -129,7 +139,7 @@ router.get('/usuarios/me', authenticate, usuarioController.me);
  *       403:
  *         description: Sem permissão
  */
-router.post('/usuarios', authenticate, authorize(Role.Admin), usuarioController.criar);
+router.post('/usuarios', authenticate, authorize(Role.Admin), limiteCriacao, usuarioController.criar);
 
 /**
  * @swagger

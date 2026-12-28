@@ -10,6 +10,7 @@ import {
   buscarPorEmail,
   buscarPorId,
   excluirUsuario,
+  inserirComTeto,
   inserirUsuario,
   listarUsuarios,
   protegido,
@@ -90,13 +91,9 @@ export class UsuarioController {
       return res.status(400).json({ error: 'Role inválida.' });
     }
     // o cadastro aberto já força Atendente e tem o próprio teto de contas
-    if (publicado() && visitante !== true) {
-      if (role === Role.Admin) {
-        return res.status(403).json({ error: SEM_NOVO_ADMIN });
-      }
-      if ((await listarUsuarios()).filter((u) => !u.demo && !u.visitante).length >= LIMITE_CRIADAS) {
-        return res.status(403).json({ error: 'Limite de contas da demonstração atingido. Exclua uma para criar outra.' });
-      }
+    const comTeto = publicado() && visitante !== true;
+    if (comTeto && role === Role.Admin) {
+      return res.status(403).json({ error: SEM_NOVO_ADMIN });
     }
 
     const hash = await bcrypt.hash(senha, 10);
@@ -105,13 +102,17 @@ export class UsuarioController {
       return res.status(400).json({ error: 'Este e-mail já está em uso.' });
     }
 
-    const usuario = await inserirUsuario({
+    const dados = {
       nome: nome.trim(),
       email: emailFinal,
       senha: hash,
       role,
       visitante: visitante === true, // pelo Express, o 3º argumento é o next
-    });
+    };
+    const usuario = comTeto ? await inserirComTeto(dados, LIMITE_CRIADAS) : await inserirUsuario(dados);
+    if (usuario === 'cheio') {
+      return res.status(403).json({ error: 'Limite de contas da demonstração atingido. Exclua uma para criar outra.' });
+    }
     if (!usuario) {
       return res.status(400).json({ error: 'Este e-mail já está em uso.' });
     }

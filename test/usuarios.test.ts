@@ -31,6 +31,7 @@ const usuarioSimulado = {
   updateMany: async ({ where, data }: any) => tabela.filter((u) => bate(u, where)).forEach((u) => aplica(u, data)),
   updateManyAndReturn: async ({ where, data }: any) => tabela.filter((u) => bate(u, where)).map((u) => aplica(u, data)),
   deleteMany: async () => ({ count: 0 }),
+  count: async ({ where }: any = {}) => tabela.filter((u) => bate(u, where)).length,
 };
 
 const novo = { nome: 'Nova Pessoa', email: 'nova@teste.exemplo', senha: '12345678' };
@@ -51,6 +52,8 @@ before(async () => {
   // importados aqui para lerem as variáveis definidas acima
   const { prisma } = require('../src/database/conexao');
   Object.defineProperty(prisma, 'usuario', { value: usuarioSimulado, configurable: true });
+  const tx = { usuario: usuarioSimulado, $executeRaw: async () => 0 };
+  Object.defineProperty(prisma, '$transaction', { value: (fn: any) => fn(tx), configurable: true });
 
   // um Admin que não é o da demonstração, já existente no banco
   tabela.push({ id: ++ultimoId, nome: 'Outro Admin', email: 'outro@teste.exemplo', senha: 'x', role: 1, tokenVersion: 0, demo: false, visitante: false });

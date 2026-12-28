@@ -73,6 +73,20 @@ export async function inserirUsuario(dados: NovoUsuario) {
   return talvez(usuario);
 }
 
+// Devolve 'cheio' quando o teto de contas criadas já foi atingido.
+export const inserirComTeto = (dados: NovoUsuario, teto: number) =>
+  prisma.$transaction(
+    async (tx) => {
+      // uma criação por vez: sem a trava, pedidos simultâneos passariam todos pela contagem
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(1)`;
+      if ((await tx.usuario.count({ where: { demo: false, visitante: false } })) >= teto) return 'cheio' as const;
+      const [usuario] = await tx.usuario.createManyAndReturn({ data: [dados], skipDuplicates: true, select: CAMPOS });
+      return talvez(usuario);
+    },
+    // folga para o banco grátis acordar
+    { maxWait: 15_000, timeout: 15_000 },
+  );
+
 export async function alterarUsuario({ id, nome, email, role }: Pick<Usuario, 'id' | 'nome' | 'email' | 'role'>) {
   const [usuario] = await prisma.usuario.updateManyAndReturn({
     where: { id },
