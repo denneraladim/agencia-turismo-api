@@ -4,14 +4,15 @@
   "description": "para gerenciamento de agência de turismo, com Node.js e Express.",
   "main": "dist/server.js",
   "scripts": {
-    "test": "node --import tsx --test test/*.test.ts",
+    "test": "vitest",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test:watch": "vitest --watch"
   },
   "repository": {
     "type": "git",
@@ -48,6 +49,7 @@
     "@types/swagger-ui-express": "^4.1.8",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vitest": "^3.2.7"
   }
 }

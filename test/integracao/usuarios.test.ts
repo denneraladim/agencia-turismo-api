@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { after, before, test } from 'node:test';
+import { afterAll, beforeAll, test } from 'vitest';
 
 process.env.DATABASE_URL = 'postgresql://teste:teste@127.0.0.1:1/teste';
 process.env.JWT_SECRET = 'segredo-de-teste';
@@ -47,22 +47,22 @@ const chamar = async (metodo: string, caminho: string, corpo?: unknown) => {
   return { status: resposta.status, dados: (await resposta.json().catch(() => null)) as any, resposta };
 };
 
-before(async () => {
-  const { prisma } = require('../src/database/conexao');
+beforeAll(async () => {
+  const { prisma } = await import('../../src/database/conexao');
   Object.defineProperty(prisma, 'usuario', { value: usuarioSimulado, configurable: true });
   const tx = { usuario: usuarioSimulado, $executeRaw: async () => 0 };
   Object.defineProperty(prisma, '$transaction', { value: (fn: any) => fn(tx), configurable: true });
 
   tabela.push({ id: ++ultimoId, nome: 'Outro Admin', email: 'outro@teste.exemplo', senha: 'x', role: 1, tokenVersion: 0, demo: false, visitante: false });
-  await require('../src/database/usuarios').semearUsuarios();
+  await (await import('../../src/database/usuarios')).semearUsuarios();
 
-  servidor = require('../src/server').default.listen(0);
+  servidor = (await import('../../src/server')).default.listen(0);
   endereco = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   const { resposta } = await chamar('POST', '/login/demo');
   cookie = resposta.headers.get('set-cookie')!.split(';')[0];
 });
 
-after(() => {
+afterAll(() => {
   servidor.close();
 });
 

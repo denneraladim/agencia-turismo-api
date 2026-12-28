@@ -118,19 +118,36 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | `npm run build` | Compila o TypeScript para `dist/` |
 | `npm start` | Executa a versão compilada |
 | `npm run typecheck` | Verifica os tipos sem compilar |
-| `npm test` | Roda os testes, com o banco simulado |
+| `npm test` | Roda os testes, com o banco simulado, e repete a cada alteração |
+| `npm test -- --run` | Roda os testes uma única vez |
 | `npm run db:generate` | Gera o Prisma Client a partir de `prisma/schema.prisma` |
 | `npm run db:studio` | Abre o Prisma Studio para ver os dados do banco |
 
 ## Testes
 
-São 6 testes em [test/usuarios.test.ts](test/usuarios.test.ts), com o executor do próprio Node.js (`node:test`). O banco é simulado em memória, então não precisa de PostgreSQL nem de `.env`.
+Os testes usam o [Vitest](https://vitest.dev), o mesmo do frontend. O banco é simulado, então não precisam de PostgreSQL nem de `.env`.
 
 ```bash
 npm test
 ```
 
-Eles conferem as regras de contas do site publicado:
+### Testes unitários
+
+Ficam em [test/unit](test/unit) e testam cada parte isolada, chamando a função direto, sem subir a API.
+
+| Arquivo | O que confere |
+|---|---|
+| `login.test.ts` | login, acesso de demonstração e logout |
+| `usuarios.test.ts` | listagem, cadastro, criação, edição, exclusão e troca de senha |
+| `senha.test.ts` | recuperação e redefinição de senha |
+| `destinos.test.ts` | validações e operações de destinos |
+| `pedidos.test.ts` | criação, listagem e telefone escondido |
+| `middlewares.test.ts` | autenticação, perfis e bloqueio no site publicado |
+| `config.test.ts` | IP do visitante, cookie de sessão e validação de ID |
+
+### Testes de integração
+
+Ficam em [test/integracao](test/integracao). Sobem a API e fazem requisições HTTP, passando por rotas, middlewares e controllers juntos. Conferem as regras de contas do site publicado:
 
 - um Admin que não é o da demonstração é rebaixado, e as sessões dele são encerradas
 - ninguém cria outro Admin nem promove um Atendente
