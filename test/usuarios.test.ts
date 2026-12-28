@@ -7,7 +7,8 @@ import { after, before, test } from 'node:test';
 process.env.DATABASE_URL = 'postgresql://teste:teste@127.0.0.1:1/teste';
 process.env.JWT_SECRET = 'segredo-de-teste';
 process.env.ADMIN_DEMO = 'true';
-delete process.env.MODO_DESENVOLVIMENTO;
+// 'false' em vez de apagar: o .env carregado pelo servidor não sobrescreve.
+process.env.MODO_DESENVOLVIMENTO = 'false';
 
 const tabela: any[] = [];
 let ultimoId = 0;
@@ -59,7 +60,7 @@ before(async () => {
   tabela.push({ id: ++ultimoId, nome: 'Outro Admin', email: 'outro@teste.exemplo', senha: 'x', role: 1, tokenVersion: 0, demo: false, visitante: false });
   await require('../src/database/usuarios').semearUsuarios();
 
-  servidor = require('../src/app').default.listen(0);
+  servidor = require('../src/server').default.listen(0);
   endereco = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   const { resposta } = await chamar('POST', '/login/demo');
   cookie = resposta.headers.get('set-cookie')!.split(';')[0];

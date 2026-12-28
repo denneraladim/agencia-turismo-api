@@ -249,8 +249,7 @@ src/
 ├── middlewares/   # funções executadas entre a requisição e a resposta
 ├── routes/        # definição das rotas
 ├── types/         # tipos do TypeScript
-├── app.ts         # configuração do Express, middlewares e rotas
-└── server.ts      # carrega o .env, prepara o banco e inicia o servidor
+└── server.ts      # configura o Express, prepara o banco e inicia o servidor
 ```
 
 ## Hospedagem
