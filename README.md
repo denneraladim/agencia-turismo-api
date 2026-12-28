@@ -118,6 +118,7 @@ Disponível **somente em modo de desenvolvimento**: adicione `MODO_DESENVOLVIMEN
 | `npm run build` | Compila o TypeScript para `dist/` |
 | `npm start` | Executa a versão compilada |
 | `npm run typecheck` | Verifica os tipos sem compilar |
+| `npm test` | Roda os testes, com o banco simulado |
 | `npm run db:generate` | Gera o Prisma Client a partir de `prisma/schema.prisma` |
 | `npm run db:studio` | Abre o Prisma Studio para ver os dados do banco |
 
